@@ -143,6 +143,31 @@ def beard(L, tn, mouth_y, ground):
     return lab == k
 
 
+def lips(im, line, ends, mm=.2245, least=2.):
+    """the two ends of the mouth by the colour of the lips, which is redder than the skin's.  The dark line between them can turn light far before the corner;
+    an end moves only where the lips go on for more than least mm.  line: the line as read; ends: its two ends (left, right in the picture) -> ends, mm each was moved"""
+    q = np.array(line)
+    x0, x1, y = int(q[:, 0].min()), int(q[:, 0].max()), int(np.median(q[:, 1]))
+    left, top, same = max(0, x0 - 110), max(0, y - 80), (tuple(ends), [0., 0.])
+    l = cv2.GaussianBlur(lab(im[top:y + 80, left:x1 + 110]), (0, 0), 1.8)
+    hue = np.degrees(np.arctan2(l[..., 2], l[..., 1]))
+    c, m = (x0 + x1) // 2 - left, y - top
+    if m < 40 or hue.shape[0] < m + 40:
+        return same
+    lip = np.median(hue[m + 6:m + 20, c - 20:c + 20])
+    skin_ = np.median(np.r_[hue[:12, c - 40:c + 40].ravel(), hue[-12:, c - 40:c + 40].ravel()])
+    if skin_ - lip < 10:  # lips of the skin's own colour say nothing
+        return same
+    n, la, st, _ = cv2.connectedComponentsWithStats((hue < skin_ - .42 * (skin_ - lip)).astype("u1"))
+    k = la[m + 13, c]
+    if not k or st[k, 2] > 330 or st[k, 3] > 130:  # not a mouth: the colour runs on into the face
+        return same
+    a, b = int(st[k, 0]) + 2, int(st[k, 0] + st[k, 2]) - 3
+    new = [np.array([x + left, np.flatnonzero(la[:, x] == k).mean() + top]) for x in (a, b)]
+    far = [float((e[0] - o[0]) * s * mm) for o, e, s in zip(new, ends, (1, -1))]
+    return tuple(o if d > least else e for o, e, d in zip(new, ends, far)), [round(d, 1) if d > least else 0. for d in far]
+
+
 def corners(p, l, r, mm=.2245):
     """the corners of both eyes in a level front view.  Shade or a lash can end the white of one eye too early: the two sides then differ by more than 2 mm,
     and the side that reaches further, if it is a place a corner can have, is right for both.  -> the names that were moved"""
@@ -162,6 +187,30 @@ def corners(p, l, r, mm=.2245):
             p["l" + n] = [round(2 * mid - b[0], 1), round(b[1] - r[1] + l[1], 1)]
         moved.append("rl"[keep] + n)
     return moved
+
+
+def settle(l, u, v):
+    """two eyes looked at once more, an iris' width to both sides: a pale iris beside a shaded corner of the eye can lose to that corner.
+    A better pair has clearer edges, two irises of one size, that size a tenth of the distance between them, and a face more even on both sides.
+    u, v: (x, y, radius, clearness) of the left and the right one in the picture -> the same two, moved only where another pair is clearly better"""
+    r, tried = (v[0] - u[0]) / 10.1, []
+    for e in (u, v):
+        one = {}
+        for k in (-1.2, -.8, -.4, 0, .4, .8, 1.2):
+            q = limbus(l[..., 0], e[0] + k * r, e[1], r, .85, 1.3)
+            one[tuple(np.round(q[:3]).tolist())] = q
+        tried.append(sorted(one.values(), key=lambda q: -q[3])[:4])
+
+    def good(a, b):
+        d = b[0] - a[0]
+        if d < 40 or abs(b[1] - a[1]) > .12 * d:
+            return -1e9
+        off = sum(abs(np.log(q[2] / (d / 10.1))) for q in (a, b))
+        return min(a[3], b[3]) + .3 * max(a[3], b[3]) - 12 * abs(np.log(a[2] / b[2])) - 10 * off + 15 * mirror(l[..., 0], a, b)
+
+    was = good(u, v)
+    t, a, b = max(((good(a, b), a, b) for a in tried[0] for b in tried[1]), key=lambda q: q[0])
+    return (a, b) if t > was + 4 else (u, v)
 
 
 def front(im, half=False):
@@ -226,8 +275,11 @@ def front(im, half=False):
         r1 = (b[1] - a[1]) / 10.1
         u, v = (limbus(l[..., 0], e[1], e[2], r1, .85, 1.15) for e in (a, b))
         t = min(u[3], v[3]) + .3 * max(u[3], v[3]) - 12 * abs(np.log(u[2] / v[2])) + 12 * s0 / pairs[0][0] + (0 if half else 15 * mirror(l[..., 0], u, v))
-        if t > best[0]: best = (t, (0, *u[:3]), (0, *v[:3]))
+        if t > best[0]: best = (t, u, v)
     _, a, b = best
+    if not half:
+        a, b = settle(l, a, b)
+    a, b = (0, *a[:3]), (0, *b[:3])
     d = (b[1] - a[1]) / k
     o = {}
     for n, e in (("r", a), ("l", b)):

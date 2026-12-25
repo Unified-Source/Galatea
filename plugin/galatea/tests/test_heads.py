@@ -392,6 +392,51 @@ class Heads(unittest.TestCase):
         self.assertAlmostEqual(o["r_iris"][0], 386, delta=3)
         self.assertAlmostEqual(o["l_iris"][0], 638, delta=4)
 
+    def test_a_pale_iris_does_not_lose_to_the_shaded_corner_of_the_eye(self):
+        import cv2
+        import numpy as np
+        eyes = self.modules("eyes")[0]
+        im = np.full((768, 512, 3), 200, np.uint8)
+        cv2.ellipse(im, (256, 350), (135, 200), 0, 0, 360, (205, 150, 110), -1, cv2.LINE_AA)
+        for x, side in ((208, 1), (304, -1)):
+            cv2.ellipse(im, (x, 280), (24, 10), 0, 0, 360, (222, 214, 206), -1, cv2.LINE_AA)
+            cv2.circle(im, (x, 280), 9, (120, 118, 92), -1, cv2.LINE_AA)
+            cv2.circle(im, (x, 280), 3, (20, 18, 16), -1, cv2.LINE_AA)
+        l = eyes.lab(cv2.GaussianBlur(im, (0, 0), 1.))
+        a, b = (219., 280., 9., 6.), (300., 280., 5.5, 12.)  # as they were read on a painted face: one on the corner of the eye, one on the pupil
+        u, v = eyes.settle(l, a, b)
+        for e, x in ((u, 208), (v, 304)):
+            self.assertAlmostEqual(e[0], x, delta=1.5)
+            self.assertAlmostEqual(e[2], 9, delta=1.6)
+        right = [eyes.limbus(l[..., 0], x, 280, 9.5, .85, 1.15) for x in (208, 304)]
+        self.assertEqual(eyes.settle(l, *right), tuple(right))  # what is right stays to the last digit
+
+    def test_the_mouth_ends_where_the_lips_end_though_the_line_between_them_fades(self):
+        import cv2
+        import numpy as np
+        eyes = self.modules("eyes")[0]
+        im = np.full((1536, 1024, 3), (205, 160, 120), np.uint8)
+        cv2.ellipse(im, (516, 900), (120, 34), 0, 0, 360, (190, 105, 105), -1, cv2.LINE_AA)
+        line = [[x, 900.] for x in range(436, 630, 6)]
+        ends = np.array([436., 900.]), np.array([632., 900.])  # 18 mm short on the left, right on the other side
+        (a, b), more = eyes.lips(im, line, ends)
+        self.assertAlmostEqual(a[0], 398, delta=6)
+        self.assertAlmostEqual(a[1], 900, delta=3)
+        self.assertIs(b, ends[1])
+        self.assertGreater(more[0], 7)
+        self.assertEqual(more[1], 0)
+        plain = np.full_like(im, (205, 160, 120))
+        self.assertIs(eyes.lips(plain, line, ends)[0][0], ends[0])  # lips of the skin's colour: what was read stands
+
+    def test_a_nose_with_a_hidden_edge_is_measured_from_the_other_one(self):
+        t, = self.modules("trim")
+        l, r = [[590., 700.], [594., 730.]], [[440., 700.], [436., 730.]]
+        self.assertAlmostEqual(t.painted_nose(dict(l_wing=l, r_wing=r), 516.), 158.)
+        self.assertAlmostEqual(t.painted_nose(dict(l_wing=l), 516.), 156.)
+        self.assertAlmostEqual(t.painted_nose(dict(r_wing=r), 516.), 160.)
+        self.assertIsNone(t.painted_nose({}, 516.))
+        self.assertIsNone(t.painted_nose(dict(l_wing=[[530., 700.]]), 516.))  # an edge in the middle of the face is none
+
     def test_a_corner_that_shade_cut_short_takes_the_place_of_the_other_eyes(self):
         eyes = self.modules("eyes")[0]
         l, r = [653.75, 595.5, 26.], [378.25, 595.5, 26.]

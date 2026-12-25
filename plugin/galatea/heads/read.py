@@ -595,6 +595,10 @@ def turn(k, V, wide):
             m["rim"] = [dict(p=f1(r), w=np.round(w, 2).tolist())]
             q = np.array(m["lines"]["mouth"])
             A, B = ends(v, q)
+            if v == "front":  # only here: in the half view the lips hide the far corner, and in the first turns the line does not lie well enough yet to judge its colour
+                (A, B), more = eyes.lips(IM[v], q, (A, B))
+                if any(more) and (k == 9 or os.environ.get("SAY")):
+                    print("   corners of the mouth further out by the colour of the lips, mm:", more)
             m["points"]["m_l"] = f1(B)
             m["trust"][".m_l"] = .7
             if v == "front":

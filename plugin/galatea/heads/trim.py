@@ -35,6 +35,20 @@ def nose(P, edge, mir, px, want, most=.0025):  # want in picture points
     return P + np.c_[m * f, 0 * m, 0 * m], was * MM, wide(P + np.c_[m * f, 0 * m, 0 * m]) * MM
 
 
+def eyes_middle(H):  # the middle of the face in the front view, picture points
+    s = json.loads((H / "start.json").read_text())["front"]
+    return (s["l"][0] + s["r"][0]) / 2
+
+
+def painted_nose(lines, mid):
+    """how wide the nose is painted, picture points.  An edge that shade or light hides is missing in what was read: the other one, mirrored at the middle of the face, stands for both; with none there is nothing to go by"""
+    l, r = (np.array(lines[n])[:, 0] if n in lines else None for n in ("l_wing", "r_wing"))
+    if l is not None and r is not None:
+        return l.max() - r.min()
+    half = l.max() - mid if l is not None else mid - r.min() if r is not None else 0
+    return 2 * half if 12 < half * MM < 26 else None
+
+
 def rim(im, top, tone):  # how far over the edge of the red the light rim lies, picture points, along the line
     L = cv2.GaussianBlur(eyes.lab(im)[..., 0].astype("f"), (0, 0), 1.6)
     x = np.arange(top[:, 0].min(), top[:, 0].max(), 2.)
@@ -209,10 +223,10 @@ if __name__ == "__main__":
     A = P.copy()
     out = []
     c_ = lambda k: z["c_" + k]
-    if say.get("nose", True) is not False:
-        w = np.array(J["lines"]["l_wing"])[:,
-                                           0].max() - np.array(J["lines"]["r_wing"])[:, 0].min() if say.get(
-                                               "nose", True) is True else say["nose"] / MM
+    w = say["nose"] / MM if say.get("nose", True) not in (True, False) else painted_nose(J["lines"], eyes_middle(H))
+    if say.get("nose", True) is not False and w is None:
+        out.append("nose left as it is: neither of its edges was clear in the front picture")
+    elif say.get("nose", True) is not False:
         A, a, b = nose(A, c_("edge"), mir, px, w)
         out.append(f"nose {a:.1f} -> {b:.1f} mm, painted {w * MM:.1f}")
     if say.get("roll", True) is not False:
