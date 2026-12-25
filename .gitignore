@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+# Never in git: weights, fetched third-party code, results
+models/
+weights/
+vendor/
+out/
+trials/
+logs/
+*.safetensors
+*.pth
+*.ckpt
+*.glb
+*.fbx
+*.abc
+*.blend
+*.blend1
+# small samples for the tests are the exception
+!tests/fixtures/**
+# Godot's own cache
+.godot/

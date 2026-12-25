@@ -1,0 +1,9 @@
+{
+  "name": "galatea",
+  "version": "0.1.0",
+  "description": "Pictures to 3D game assets: three portraits to a realistic head; one picture to a prop, building or creature (NVIDIA card); relief, roughness and metal for flat GLB models. On your own computer, nothing is uploaded.",
+  "license": "MIT",
+  "homepage": "https://github.com/Unified-Source/Galatea",
+  "repository": "https://github.com/Unified-Source/Galatea",
+  "keywords": ["3d", "gamedev", "glb", "blender", "godot", "head", "skin", "pbr"]
+}

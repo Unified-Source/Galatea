@@ -1,0 +1,22 @@
+{
+  "comment": "What a surface is made of. rough: the least, the usual and the most roughness the material can have. metal: 1 or 0. usual_mm and limit_mm: how deep SMALL marks taken from the paint may be, highest to lowest (the real form comes from the fine shape and is not counted here). The limit is hard: a model that still looks flat at its limit goes to a person, nobody raises the number to pass a check. library: the picture that fills surfaces the paint left blank. Change one only with a picture beside it.",
+  "iron":    {"metal": 1, "rough": [0.32, 0.50, 0.78], "usual_mm": 0.20, "limit_mm": 0.40, "library": "metal", "light": 5.0},
+  "steel":   {"metal": 1, "rough": [0.22, 0.38, 0.65], "usual_mm": 0.12, "limit_mm": 0.25, "library": "metal", "light": 4.0},
+  "bronze":  {"metal": 1, "rough": [0.28, 0.45, 0.72], "usual_mm": 0.18, "limit_mm": 0.35, "library": "metal", "light": 5.0},
+  "silver":  {"metal": 1, "rough": [0.20, 0.34, 0.60], "usual_mm": 0.10, "limit_mm": 0.20, "library": "metal", "light": 4.0},
+  "wood":    {"metal": 0, "rough": [0.58, 0.74, 0.90], "usual_mm": 0.50, "limit_mm": 0.90, "library": null, "light": 0},
+  "bark":    {"metal": 0, "rough": [0.75, 0.88, 0.97], "usual_mm": 1.20, "limit_mm": 2.50, "library": null, "light": 0},
+  "leather": {"metal": 0, "rough": [0.60, 0.80, 0.92], "usual_mm": 0.35, "limit_mm": 0.70, "library": "leather", "light": 5.5},
+  "cloth":   {"metal": 0, "rough": [0.80, 0.91, 0.98], "usual_mm": 0.50, "limit_mm": 0.90, "library": "wool", "light": 5.5},
+  "fur":     {"metal": 0, "rough": [0.80, 0.92, 0.99], "usual_mm": 1.20, "limit_mm": 2.50, "library": null, "light": 0},
+  "bone":    {"metal": 0, "rough": [0.45, 0.62, 0.85], "usual_mm": 0.35, "limit_mm": 0.70, "library": null, "light": 0},
+  "horn":    {"metal": 0, "rough": [0.35, 0.52, 0.80], "usual_mm": 0.40, "limit_mm": 0.80, "library": null, "light": 0},
+  "stone":   {"metal": 0, "rough": [0.60, 0.80, 0.95], "usual_mm": 0.70, "limit_mm": 1.40, "library": null, "light": 0},
+  "flint":   {"metal": 0, "rough": [0.28, 0.45, 0.75], "usual_mm": 0.40, "limit_mm": 0.80, "library": null, "light": 0},
+  "scale":   {"metal": 0, "rough": [0.32, 0.50, 0.78], "usual_mm": 0.40, "limit_mm": 0.80, "library": null, "light": 0},
+  "wicker":  {"metal": 0, "rough": [0.65, 0.80, 0.93], "usual_mm": 0.50, "limit_mm": 1.00, "library": null, "light": 0},
+  "rope":    {"metal": 0, "rough": [0.80, 0.90, 0.97], "usual_mm": 0.60, "limit_mm": 1.10, "library": null, "light": 0},
+  "glass":   {"metal": 0, "rough": [0.08, 0.20, 0.45], "usual_mm": 0.08, "limit_mm": 0.15, "library": null, "light": 0},
+  "skin": {"metal": 0, "rough": [0.46, 0.60, 0.76], "usual_mm": 0.06, "limit_mm": 0.12, "library": null, "light": 0},
+  "hair": {"metal": 0, "rough": [0.56, 0.72, 0.88], "usual_mm": 0.30, "limit_mm": 0.60, "library": null, "light": 0}
+}

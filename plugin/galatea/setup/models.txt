@@ -1,0 +1,11 @@
+# what `make` needs beside PyTorch and the three compiled parts; the versions Galatea was tested with
+numpy==2.4.6
+scipy==1.17.1
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+trimesh==5.2.5
+transformers==5.23.0
+safetensors==0.8.0
+huggingface_hub==2.4.0
+tqdm==4.70.1
+triton-windows==3.9.0.post30; platform_system == "Windows"

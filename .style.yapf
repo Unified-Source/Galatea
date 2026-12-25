@@ -1,0 +1,8 @@
+[style]
+based_on_style = pep8
+column_limit = 110
+split_before_logical_operator = true
+coalesce_brackets = true
+dedent_closing_brackets = false
+blank_line_before_nested_class_or_def = false
+blank_lines_around_top_level_definition = 2

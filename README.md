@@ -1,0 +1,120 @@
+# Galatea
+
+**Pictures to 3D game assets, on your own computer.** Galatea is a skill for Claude Code: you say what you want, Claude runs the steps, checks them and
+shows you the result. Nothing is uploaded, and there is no account and no fee.
+
+- **Heads.** Three portraits of one person (front, half, side) become a realistic head: grey shape first, then real skin with its freckles and pores, brows and
+  lashes as single hairs. No graphics card and no AI model needed.
+- **Surfaces.** A model that looks flat or like plastic gets relief, shade, roughness and metal, and keeps its outline and its colours.
+- **Check.** Measures whether the texture maps of a GLB file are sound: whole, turned the right way, and not blank.
+- **Props, buildings, creatures.** One picture of a thing becomes a painted 3D model, then a light game model with relief and materials. This runs the open models
+  Pixal3D and TRELLIS.2 on your own NVIDIA card. Everything else works without a card.
+
+## Install
+
+You need [Claude Code](https://claude.com/claude-code), Python 3.11 or newer and [Blender](https://www.blender.org/download/) 4.2 or newer.
+
+In Claude Code, type these two lines:
+
+```
+/plugin marketplace add Unified-Source/Galatea
+/plugin install galatea@galatea
+```
+
+Then start a new session and say what you want, for example:
+
+> Set up Galatea.
+
+Claude looks at what is there, tells you what is missing, how large it is and under which licence, and asks before it fetches anything. After that:
+
+> Make me a head from these three portraits: front.png, half.png, side.png
+
+> This chest looks like plastic. Give it a real surface: chest.glb, it is oak with iron bands.
+
+> Turn this picture into a model for my game, it is 90 cm wide: chest.png
+
+More ways to install it, updating, taking it away again and what to do when something is missing: [docs/INSTALL.md](docs/INSTALL.md).
+
+## How a head is made
+
+1. You give three portraits, or Claude writes the prompts for an image tool of your choice. They must be calm, evenly lit and of the same person.
+2. Galatea reads the lines of the face, finds the cameras and builds a **grey head**. You get a sheet with each portrait beside it.
+3. **You decide.** Nothing goes on before you say yes to the shape.
+4. The skin of the portraits is laid on, with its light taken out; then eyes, brows, lashes. The result is one GLB file for any engine, and a ready skin material for Godot.
+
+About five minutes of computing on the desktop PC it was built on (16 threads): three for the grey head, two for the skin. Older ones take longer.
+
+Two examples of the sheet from step 2, exactly as Galatea makes it: the portrait, the grey head, and where the light on the two still differs, from the front, half
+turned and from the side. Under them stand the measures and the line of the neck. Hair is not part of this step.
+
+| A cartographer | A textile artist |
+|---|---|
+| ![The sheet of a man with a short beard: three portraits, his grey head in the same three views, the comparison of the light, the measures](docs/showcase/cartographer-sheet.jpg) | ![The sheet of a woman: three portraits, her grey head in the same three views, the comparison of the light, the measures](docs/showcase/textile-artist-sheet.jpg) |
+
+And the same two after step 4, seen in Godot with the skin material that comes with Galatea:
+
+![The man's front portrait and his finished head with skin, short beard, brows and lashes, from the front, half turned and from the side](docs/showcase/cartographer-finished.jpg)
+
+![The woman's front portrait and her finished head with skin, freckles, brows and lashes, from the front, half turned and from the side](docs/showcase/textile-artist-finished.jpg)
+
+The heads come without hair on the scalp. The portraits were made with an image generator; both people are invented.
+
+## How a prop, a building or a creature is made
+
+1. You give a picture of the thing alone, whole, on a plain ground. For a prop or a building a second one goes with it: a sheet that shows it level from the front, the right, the back
+   and the left. Claude writes the prompts for your image tool and checks what comes back.
+2. Galatea cuts it out, makes the shape, closes it, stands it upright, gives it its real size and paints it. You get a sheet with the picture beside the model, painted and grey.
+3. **You decide**, as with the heads. Another seed gives another reading.
+4. The painted model becomes a light one with relief, roughness and metal.
+
+Three examples, each from one picture and a sheet of its sides (the creature from its four sides), as they came out of step 4 and drawn in Blender:
+
+![A wooden chest with iron bands: the picture, the finished model, its shape in grey](docs/showcase/chest.jpg)
+
+![A small half-timbered house with a red tiled roof: the picture, the finished model, its shape in grey](docs/showcase/bakery.jpg)
+
+What is not right on these two: on the chest's back some iron colour lies on the wood beside the bands, and the back roof of the house has two grooves with pale paint in them.
+
+One creature made, standing still, no rig:
+
+![A giant tortoise with moss and mushrooms on its shell: the picture, the finished model, its shape in grey](docs/showcase/tortoise.jpg)
+
+It needs a second, larger download of about 40 GB, which Claude only suggests when you want this part. One of the models, Meta's DINOv3, has terms of its own; you
+accept them on Meta's page yourself.
+
+## What it cannot do yet
+
+- No teeth, no tongue, no face movements, no bodies and no rigging. Long hair in single strands is there, but needs patience and a good eye.
+- Not made for cartoon faces, and not tried with children. A short beard is all right: the jaw under it is worked out from the beard's edge, so it is a good guess, not a measure. A long one hides too much.
+- Props come as one closed skin: lids, doors and wheels are not parts of their own. With one picture only, the sides it does not show are a guess.
+- `make` was measured on one kind of card, an RTX 3090 with 24 GB: about ten minutes a model. With the sheet of four views it took 16 to 23 GB of the card's memory, and one reading in seven did not fit at all (another seed did); from one picture it took up to 12.3 GB. A 16 GB card should do for one picture, but nobody has tried; smaller ones are refused.
+  This part runs on Windows only.
+- Measured on Windows 11. For heads and surfaces, Linux and macOS should be close, but nobody has tried them.
+- The skin material exists for Godot only. In other engines the head comes with ordinary maps.
+- It is only as good as the three portraits.
+
+## Without Claude
+
+Everything is one command, and Claude only calls it:
+
+```
+python plugin/galatea/galatea.py doctor
+python plugin/galatea/galatea.py head ada front.png half.png side.png
+python plugin/galatea/galatea.py make chest.png --kind prop --width 0.9
+```
+
+`plugin/skills/galatea` is written for Claude, but it reads well for people too.
+
+## Better together
+
+If you tune Galatea and it gets better, Claude will ask you, once, whether you would like to offer the change to everybody as a pull request. You see
+every line before anything is sent, and no is a complete answer. How it works by hand: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Pictures of people
+
+Use portraits of yourself, of people who agreed, or of people who do not exist. What you make is your responsibility.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). What others made and Galatea uses has its own licences: [plugin/THIRD-PARTY.md](plugin/THIRD-PARTY.md).
+Galatea claims no rights in what you make; the licences of the models you use still apply.

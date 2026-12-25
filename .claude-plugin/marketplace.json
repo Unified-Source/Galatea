@@ -1,0 +1,14 @@
+{
+  "name": "galatea",
+  "owner": {"name": "Galatea"},
+  "metadata": {"description": "Pictures to 3D game assets, on your own computer."},
+  "plugins": [
+    {
+      "name": "galatea",
+      "source": "./plugin",
+      "description": "Pictures to 3D game assets: three portraits to a realistic head; one picture to a prop, building or creature (NVIDIA card); relief, roughness and metal for flat GLB models. On your own computer, nothing is uploaded.",
+      "category": "game-development",
+      "keywords": ["3d", "gamedev", "glb", "blender", "godot", "head", "skin", "pbr"]
+    }
+  ]
+}
