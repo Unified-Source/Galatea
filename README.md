@@ -94,6 +94,13 @@ accept them on Meta's page yourself.
 - The skin material exists for Godot only. In other engines the head comes with ordinary maps.
 - It is only as good as the three portraits.
 
+## Planned for future updates
+
+- **Rigging:** a skeleton and movement for the models, so they can walk and not only stand.
+- **Bodies:** whole characters to go with the heads.
+
+Both are being worked on and neither is in this version. There is no date yet.
+
 ## Without Claude
 
 Everything is one command, and Claude only calls it:
