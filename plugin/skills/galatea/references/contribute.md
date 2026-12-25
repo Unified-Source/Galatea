@@ -1,7 +1,7 @@
 # Offering an improvement back
 
-People who tune Galatea for their own work often make it better for everybody. Ask them, once, whether they would like to share it. Their code
-is theirs: the answer may be no, and nothing is sent before a yes.
+People who tune Galatea for their own work often make it better for everybody. Ask them whether they would like to share it. Their code is theirs: the
+answer may be no, and nothing is sent before a yes. After a no the question rests for three days and may then come again, until they ask not to be asked.
 
 ## When to ask
 
@@ -13,7 +13,10 @@ All of these must be true. If one is not, say nothing about it.
    ability, a clearer text. You can say in one sentence what got better and how you know.
 3. It is **shown**: the tests pass (`python -I tests/run.py`), and there is a measure or a before-and-after that the user has seen or judged.
 4. `git` is true and `github_login` is true. (Without a login do not bring it up on your own. If the user asks how to share it, point to `CONTRIBUTING.md`.)
-5. `already_asked` is false, and the user has not said in this conversation that they do not want to share.
+5. `may_ask` is true. It is false for three days after a no (`ask_again_on` says until when), after a yes for the same state, and for good when the user
+   asked not to be asked again (`never_ask`).
+
+The change may be from an earlier session: `what_got_better` is the sentence noted then. Look at the changed files and run the tests again before you ask.
 
 Ask when the work is finished, never in the middle of it, and never before the user's own task is done.
 
@@ -23,11 +26,14 @@ One short question, with what got better and what would become public:
 
 > Your change makes [what got better, with the number or the case]. Would you like to offer it to the Galatea project as a pull request? It would be
 > public under your GitHub name and under the MIT licence: only the code and a short text, none of your pictures or models. I would show you
-> everything before it is sent.
+> everything before it is sent. If you would rather not be asked again, just say so.
 
-Then stop and wait. Whatever the answer is, run `galatea.py changes --answered`, so that the same change is not asked about again.
-- **No, not now, or no answer:** leave it there. No second try, no reasons why they should.
-- **Yes:** go on below.
+Then stop and wait, and note the answer:
+
+- **No, not now, or no answer:** `galatea.py changes --answered no --about "what got better, in one sentence"`. Leave it there, without reasons why they should. The
+  question may come again when the skill is used after three days, and so on.
+- **Do not ask me again**, in any words: `galatea.py changes --answered never`. Never bring it up again. (`--answered again` takes this back, if they ask for it.)
+- **Yes:** `galatea.py changes --answered yes`, and go on below.
 
 ## After a yes
 

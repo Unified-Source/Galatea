@@ -79,7 +79,7 @@ Kinds, materials, recipes and what the verdicts mean: [references/surfaces.md](r
 
 ## When the user has improved Galatea itself
 
-If you or the user changed Galatea's own code in this session and the change made something clearly better, read
-[references/contribute.md](references/contribute.md) before you finish. In short: `changes --json` says what was changed, whether git and a GitHub login are
-there and whether this was asked before. When the tests pass and the gain is shown, ask **once** and politely whether they would like to offer it as
-a pull request. Nothing leaves the computer without their yes, and a no is the end of it.
+When a task with this skill is done, run `changes --json`. If Galatea's own code was changed, in this session or an earlier one, the change made something
+clearly better, and `may_ask` is true, read [references/contribute.md](references/contribute.md) before you finish. In short: when the tests pass and the gain
+is shown, ask politely whether they would like to offer it as a pull request, and note the answer. After a no the question rests for three days; when the skill is
+used again after that, ask again, and so on, until they say yes or ask not to be asked again. Nothing leaves the computer without their yes.

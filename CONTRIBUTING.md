@@ -2,7 +2,7 @@
 
 Thank you for thinking of it. Mended faults, cases that now work, clearer sentences and faster steps are all welcome.
 
-If you work with Claude Code, the skill does most of this for you: when you have improved Galatea's code, it asks once whether you would like to share it, and
+If you work with Claude Code, the skill does most of this for you: when you have improved Galatea's code, it asks whether you would like to share it, and
 prepares the pull request after your yes. By hand it goes like this.
 
 1. Fork and clone the repository, and make a branch.

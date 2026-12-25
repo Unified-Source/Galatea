@@ -1,5 +1,6 @@
 """doctor, setup and changes: what is installed, installing it, and what the user has changed in Galatea itself. Standard library only."""
 import argparse
+import datetime
 import hashlib
 import json
 import shutil
@@ -134,17 +135,60 @@ def github():
     return dict(git=bool(git), github_login=login)
 
 
+REST = 3  # days: after a no the question rests this long, then it may come again
+
+
+def today():
+    return datetime.date.today()
+
+
+def asking(mark):
+    """may Claude ask whether the user would like to offer this state of Galatea?  A no rests for REST days, a yes ends it for this state, "never" ends it for good"""
+    k = places.config()
+    said, never = k.get("offer_said", ""), k.get("offer_never", "") == "yes"
+    try:
+        free = datetime.date.fromisoformat(k.get("offer_when", "")) + datetime.timedelta(days=REST)
+    except ValueError:
+        free = None
+    if never:
+        may, on = False, None
+    elif said == "yes":
+        may, on = k.get("offer_mark") != mark, None
+    elif said == "no" and free and today() < free:
+        may, on = False, free.isoformat()
+    else:
+        may, on = True, None
+    return dict(may_ask=may, ask_again_on=on, never_ask=never, last_answer=said or None, what_got_better=k.get("offer_about") or None)
+
+
+def answered(mark, args):
+    """keeps what the user said to the question: yes, no, never (do not ask me again), again (you may ask again)"""
+    i = args.index("--answered")
+    word = args[i + 1] if len(args) > i + 1 else ""
+    if word not in ("yes", "no", "never", "again"):
+        print("--answered needs one of: yes, no, never, again")
+        return 2
+    about = args[args.index("--about") + 1] if "--about" in args[:-1] else None
+    if word == "never":
+        places.remember(offer_never="yes")
+        print("noted: the user is not asked again")
+    elif word == "again":
+        places.remember(offer_never="no", offer_said="", offer_when="")
+        print("noted: the user may be asked again")
+    else:
+        places.remember(offer_said=word, offer_mark=mark, offer_when=today().isoformat(), **({"offer_about": about} if about else {}))
+        print("noted: yes" if word == "yes" else f"noted: no. The question rests until {(today() + datetime.timedelta(days=REST)).isoformat()}")
+    return 0
+
+
 def changes(args):
     c = compare()
     if c is None:
         print("This copy has no release.json, so there is nothing to compare with (a clone from git: use `git status` and `git diff`).")
         return 0
-    asked = places.config().get("asked", "")
-    if "--answered" in args:  # the user has said yes or no to offering this state; it is not asked again
-        places.remember(asked=c["mark"])
-        print("noted: this change is not asked about again")
-        return 0
-    c.update(github(), already_asked=asked == c["mark"], repository=REPO, plugin=str(PLUGIN))
+    if "--answered" in args:
+        return answered(c["mark"], args)
+    c.update(github(), **asking(c["mark"]), repository=REPO, plugin=str(PLUGIN))
     if "--json" in args:
         print(json.dumps(c, indent=1))
         return 0
@@ -156,5 +200,6 @@ def changes(args):
             print(f"{k:8s} {f}")
     if ".claude" in PLUGIN.parts:
         print("NOTE these files lie in Claude's plugin folder: the next update replaces them. Keep a copy, or work in a clone.")
-    print("git:", "yes" if c["git"] else "no", "| GitHub login:", "yes" if c["github_login"] else "no", "| already asked about:", "yes" if c["already_asked"] else "no")
+    print("git:", "yes" if c["git"] else "no", "| GitHub login:", "yes" if c["github_login"] else "no", "| may be asked about sharing:",
+          "yes" if c["may_ask"] else "no, the user does not want to be asked" if c["never_ask"] else f"not before {c['ask_again_on']}" if c["ask_again_on"] else "no, this state was offered")
     return 0

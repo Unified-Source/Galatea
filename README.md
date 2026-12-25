@@ -107,8 +107,9 @@ python plugin/galatea/galatea.py make chest.png --kind prop --width 0.9
 
 ## Better together
 
-If you tune Galatea and it gets better, Claude will ask you, once, whether you would like to offer the change to everybody as a pull request. You see
-every line before anything is sent, and no is a complete answer. How it works by hand: [CONTRIBUTING.md](CONTRIBUTING.md).
+If you tune Galatea and it gets better, Claude will ask you whether you would like to offer the change to everybody as a pull request. You see every line
+before anything is sent. After a no it asks again when you use the skill three days later or more; tell it not to ask again, and it will not.
+How it works by hand: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Pictures of people
 

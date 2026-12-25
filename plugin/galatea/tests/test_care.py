@@ -126,16 +126,36 @@ class Care(unittest.TestCase):
         c = care.compare()
         self.assertEqual((c["changed"], c["added"], c["removed"]), (["galatea/a.py"], ["galatea/new.py"], ["galatea/b.py"]))
 
-    def test_a_change_is_asked_about_once(self):
+    def test_after_a_no_the_question_rests_three_days_and_comes_again(self):
         p = self.plugin()
         was, care.github = care.github, lambda: dict(git=True, github_login=True)
         self.addCleanup(setattr, care, "github", was)
         (p / "galatea/a.py").write_bytes(b"better\n")
-        self.assertFalse(json.loads(self.said(care.changes, "--json")[1])["already_asked"])
-        self.said(care.changes, "--answered")
-        self.assertTrue(json.loads(self.said(care.changes, "--json")[1])["already_asked"])
-        (p / "galatea/a.py").write_bytes(b"better still\n")  # another change is another question
-        self.assertFalse(json.loads(self.said(care.changes, "--json")[1])["already_asked"])
+        day = [care.datetime.date(2026, 1, 30)]
+        may = lambda: json.loads(self.said(care.changes, "--json")[1])["may_ask"]
+        with patch.object(care, "today", lambda: day[0]):
+            self.assertTrue(may())
+            for _ in range(3):  # and again after every no
+                self.said(care.changes, "--answered", "no", "--about", "thick glasses")
+                self.assertFalse(may())
+                (p / "galatea/a.py").write_bytes(b"better still\n")  # a further change does not bring the question back sooner
+                self.assertFalse(may())
+                day[0] += care.datetime.timedelta(days=2)
+                self.assertFalse(may())
+                day[0] += care.datetime.timedelta(days=1)
+                self.assertTrue(may())
+            self.assertEqual(json.loads(self.said(care.changes, "--json")[1])["what_got_better"], "thick glasses")
+            self.said(care.changes, "--answered", "never")
+            day[0] += care.datetime.timedelta(days=400)
+            self.assertFalse(may())
+            self.said(care.changes, "--answered", "again")
+            self.assertTrue(may())
+            self.said(care.changes, "--answered", "yes")
+            day[0] += care.datetime.timedelta(days=30)
+            self.assertFalse(may())  # this state was offered
+            (p / "galatea/a.py").write_bytes(b"better once more\n")
+            self.assertTrue(may())  # another change is another question
+            self.assertEqual(self.said(care.changes, "--answered")[0], 2)
 
     def test_no_file_names_a_folder_of_a_pc(self):
         n = 0
