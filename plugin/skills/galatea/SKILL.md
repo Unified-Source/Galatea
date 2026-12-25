@@ -25,7 +25,8 @@ then run it again with `--yes`. `make` needs `setup models` besides, a much larg
 | The user has or wants | Way |
 |---|---|
 | three portraits of one person | a head, below |
-| a wish for a head, but no fitting portraits | [references/portraits.md](references/portraits.md): what the three pictures must be, with prompts for any image tool |
+| a wish for a head, but no fitting portraits | [references/portraits.md](references/portraits.md): what the three pictures must be, with prompts |
+| one picture, but more sides are needed | [references/views.md](references/views.md): point the user to Qwen-Image 2.1 for the other sides, with prompts |
 | one picture of a thing, a building or an animal | a model, below |
 | a GLB that looks flat, plastic or blank | a surface, below |
 | a GLB and the question whether its maps are sound | `check FILE.glb`. Its limits come from things with relief; a head from Galatea is only checked for whole, rightly turned maps |

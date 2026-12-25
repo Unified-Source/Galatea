@@ -25,7 +25,7 @@ It decides more than any setting. Look at it yourself first.
 - 1024 pixels or more on the longer side.
 - Not good at: glass, water, smoke, hair and fur in single strands, chains, nets, thin wire, lettering.
 
-A prompt that works in most image tools:
+No picture yet, or only one side of it: point the user to Qwen-Image 2.1, see [views.md](views.md). A prompt for the first picture, for it and most other image tools:
 
 > One single [thing] alone, whole, in the middle of the picture with air around it, seen from the front, turned a little so that one side is visible, the camera
 > slightly above it. Plain light grey background, no floor line, no text. Even soft studio light, realistic product photo, matte real materials, fine surface detail.
@@ -41,7 +41,7 @@ The four are elevations, like an architect's drawing: the camera dead level and 
 that lies on the right in the front view, so its front edge points **left** in that view: what sticks out at the front (a lock, an awning) is at the far left there,
 and at the far right in the left side.
 
-Give the image tool PICTURE and this prompt, with the last part filled in:
+Give Qwen-Image 2.1 (or another image tool) PICTURE and this prompt, with the last part filled in:
 
 > Repaint the supplied object as an orthographic turnaround sheet for a 3D artist. Keep its exact character, proportions, materials, colours, wear and details. Ultra-wide panoramic sheet.
 > Exactly four separate views next to each other in one horizontal row: FRONT, RIGHT SIDE, BACK, LEFT SIDE. Render each elevation dead level: strict parallel projection, absolutely no
@@ -67,7 +67,7 @@ With PICTURE alone a prop or a building still comes out, but its back is a guess
 One picture is enough, but then the back is a guess. `PICTURE` is then the front, **straight on and level**, and `--back`, `--left` and `--right` show the rest; fewer are all right.
 `--left` is the side that lies on the left in the front picture: the creature looks to the **right** in it. All in the same pose, the same light, the same height of the camera.
 
-Image tools often mix up left and right. Take one thing that stands on one side only (a scar, a torn ear) and follow it through all pictures. If it is on the wrong side in both side
+The prompts for the four sides, and how to ask, are in [views.md](views.md). Image tools often mix up left and right. Take one thing that stands on one side only (a scar, a torn ear) and follow it through all pictures. If it is on the wrong side in both side
 pictures, mirror both and swap them.
 
 > Show exactly the same [creature] from behind: the camera has gone round to the opposite side. The same shape, proportions, colours and details, the same pose.

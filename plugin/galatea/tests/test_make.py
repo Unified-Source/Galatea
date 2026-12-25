@@ -262,6 +262,17 @@ class Skin(unittest.TestCase):
         v, f, _ = self.close(np.concatenate([v, g]), np.concatenate([np.delete(f, top, 0), lid]))
         self.assertAlmostEqual(filled(v, f), .6, delta=.03)
 
+    def test_what_is_bridged_in_a_slant_has_no_notches(self):
+        w = np.array([-.5, -.025, .025, .5])  # a leaning sheet with a slit running askew over it
+        turn = np.linalg.qr(np.array([[1, .6, .5], [-.7, 1, .4], [-.2, -.7, 1.]]))[0]
+        v = np.array([[x, y, 0] for x in w for y in (-.5, .5)]) @ turn.T
+        f = np.array([t for i in (0, 2) for t in ((2 * i, 2 * i + 2, 2 * i + 3), (2 * i, 2 * i + 3, 2 * i + 1))])
+        v, _, step = self.close(v, f)
+        x, y, off = (v @ turn).T
+        mid = (np.abs(x) < .012) & (np.abs(y) < .4)
+        self.assertGreater(np.histogram(y[mid], 40, (-.4, .4))[0].min(), 0)  # bridged all along, without notches
+        self.assertLess(np.abs(off[mid]).max(), .5 * step)
+
     def test_a_house_without_a_floor_is_filled_and_what_is_open_stays_open(self):
         v, f = box((-.5, -.5, -.3), (.5, .5, .3))
         side = lambda up: [i for i, t in enumerate(f) if (v[t][:, 2] * up > 0).all()]

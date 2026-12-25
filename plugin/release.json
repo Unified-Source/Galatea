@@ -90,7 +90,7 @@
   "galatea/make/naf.py": "8222dee17d618ee2dd5ab051fd3d23b3fae1aed94c2b5eec7fc00fcc3e565a21",
   "galatea/make/sheet_bl.py": "1be0d367c4cf95ba502eca8f29f0dec9c87258dd5d981cf7abdd72549d833bcd",
   "galatea/make/sides.py": "ba08a964930c1a4da908f7001ecee5dace9c4ea4cbd93f58ba1cdad0d1b893b9",
-  "galatea/make/solid.py": "1f2e4546353cfe8ae1de9c26bdf4dbaa2eadc1f8730a45cdccab936aa2775105",
+  "galatea/make/solid.py": "b5dc04a429315e712edf2eca4fd5545a2b00bf91d32fa785c48270ac771bf445",
   "galatea/make/stand_ins.py": "afee9569e11ddd4901ec9c31bc3c020844b8f3d18c6691a8a08d6d300424ec53",
   "galatea/make/upright.py": "be7abce6ab79cccdb56cf36389c8ac051485ba1b2fb7ba801202fb759c582407",
   "galatea/models.py": "83f3745453b598a4512dda000dcf0c23aabc5e7e826bb1c88eac521882c20d74",
@@ -113,16 +113,17 @@
   "galatea/tests/run.py": "75e9149ee789bbd3d94c9b0229e30f84d4fe62707d613e4d071a2b823576fa2c",
   "galatea/tests/test_care.py": "0b6b2c5723afc7fe9c82ea76055b51779fc5b025a732ddea211f909316a3aa7e",
   "galatea/tests/test_heads.py": "4d7f25033f39458e44dedc71c0d29d02c696a0abec1605263b2d0766c12c6aaf",
-  "galatea/tests/test_make.py": "564e877d24e9e238a5ea829e2c6e3dd10248dc2b84a9f97d972cac56695bd629",
+  "galatea/tests/test_make.py": "b5c92e4c11038347780145c4b272b45da695c266e989a7505cef40e3991537c4",
   "galatea/tests/test_surface.py": "84f285810cdd352a7ff5e21f618409c502106844f00cef493e12dded58320beb",
   "licenses/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
-  "skills/galatea/SKILL.md": "6250e0febfed48f2e4b97e4e77c52543d102077e39c4f35bf3b5c1055675aeff",
+  "skills/galatea/SKILL.md": "eac2f6a54b17c1f43e71bc51fe88069c601d36bc36409adeed9d3d6ff6a70b7b",
   "skills/galatea/references/contribute.md": "1df75f7eedb2bbb0b01d4c4ac5eab7ae15c7c603a9cf667ec67260f1b44f3c3e",
   "skills/galatea/references/faults.md": "1da4fa20607095f7e49275862ee4c55fbeb2a1453dc1eb41ef4214f228f9f402",
   "skills/galatea/references/heads.md": "183a550646a0eed79d8b8af54a16cc06854b9e5b456c80728ed14df369b7c67a",
-  "skills/galatea/references/make.md": "a8b1bcb09eacf559a6b1bee978446431c160a523a58ab072778169adb55ddc52",
-  "skills/galatea/references/portraits.md": "cca2965060d98d7e6422a8dcb593d5ed537a10cbcd00dd2e5970f9acf7229039",
+  "skills/galatea/references/make.md": "55e65dd6ed07718025a4eb02f48d3e329cf428e2c8b43d932a631e8ebd9ff724",
+  "skills/galatea/references/portraits.md": "b4d5f50428ab78133f19ed5e35d1fa8f43b1d574c0b21813d516470ca2a27871",
   "skills/galatea/references/setup.md": "a5f0f51609df561623e4ae93ff7229e97145b6db8be77f22301974f8e9224e2a",
-  "skills/galatea/references/surfaces.md": "2bf865561857c236ec8304491ed1f8fe0e9947ee1130fe097ea3adf573ff7b59"
+  "skills/galatea/references/surfaces.md": "2bf865561857c236ec8304491ed1f8fe0e9947ee1130fe097ea3adf573ff7b59",
+  "skills/galatea/references/views.md": "403b039d703582dc4d9c5c5abb8ed1be3e7d8364d367450af9bc07e219019fc5"
  }
 }

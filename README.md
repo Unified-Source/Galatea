@@ -37,7 +37,7 @@ More ways to install it, updating, taking it away again and what to do when some
 
 ## How a head is made
 
-1. You give three portraits, or Claude writes the prompts for an image tool of your choice. They must be calm, evenly lit and of the same person.
+1. You give three portraits, or Claude writes the prompts for an image tool; it points you to Qwen-Image 2.1, which runs on your own card. They must be calm, evenly lit and of the same person.
 2. Galatea reads the lines of the face, finds the cameras and builds a **grey head**. You get a sheet with each portrait beside it.
 3. **You decide.** Nothing goes on before you say yes to the shape.
 4. The skin of the portraits is laid on, with its light taken out; then eyes, brows, lashes. The result is one GLB file for any engine, and a ready skin material for Godot.
@@ -62,7 +62,8 @@ The heads come without hair on the scalp. The portraits were made with an image 
 ## How a prop, a building or a creature is made
 
 1. You give a picture of the thing alone, whole, on a plain ground. For a prop or a building a second one goes with it: a sheet that shows it level from the front, the right, the back
-   and the left. Claude writes the prompts for your image tool and checks what comes back.
+   and the left. With one picture only, Claude points you to Qwen-Image 2.1 for the other sides, writes the prompts and checks what comes back. Its licence is for research and evaluation, not for
+   commercial use; any other image tool works too.
 2. Galatea cuts it out, makes the shape, closes it, stands it upright, gives it its real size and paints it. You get a sheet with the picture beside the model, painted and grey.
 3. **You decide**, as with the heads. Another seed gives another reading.
 4. The painted model becomes a light one with relief, roughness and metal.

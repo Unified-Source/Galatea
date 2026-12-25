@@ -36,6 +36,19 @@ def grow(mask, r):
     return m[0, 0] > 0
 
 
+def ball(mask, r):
+    """grown by r cells the same way in every direction. Grown as cubes, what is bridged in a slanting fold ends in steps, and the steps are seen as teeth"""
+    out = mask.clone()
+    for i in range(-r, r + 1):
+        for j in range(-r, r + 1):
+            for k in range(-r, r + 1):
+                if 0 < i * i + j * j + k * k <= r * r + 1:
+                    to = [slice(max(0, d), n + min(0, d)) for d, n in zip((i, j, k), mask.shape)]
+                    of = [slice(max(0, -d), n + min(0, -d)) for d, n in zip((i, j, k), mask.shape)]
+                    out[tuple(to)] |= mask[tuple(of)]
+    return out
+
+
 def flood(free):
     """the part of the free cells that is joined to the corner of the grid"""
     from scipy import ndimage as nd
@@ -96,9 +109,9 @@ def close(v, f, nearest, cells=640, gap=2, standing=False):
         wall, low = floor(wall)
         room = hollow(wall, max(1, round(cells / 80)))
         room[:, :, :low] = False
-    out = flood(~grow(wall, gap) if gap else ~wall)
+    out = flood(~ball(wall, gap) if gap else ~wall)
     if gap:  # back to the skin, but not through what was bridged
-        out = grow(out, gap) & ~wall
+        out = ball(out, gap) & ~wall
     if standing:
         out &= ~room
     field = torch.where(out, (far - 1).clamp(.05, 1), torch.where(wall, (far - 1).clamp(-1, -.05), -1.))  # a floor laid in is far from every wall: -.05, a flat plate
@@ -106,12 +119,24 @@ def close(v, f, nearest, cells=640, gap=2, standing=False):
     v, f = skin(field)
     v = lo + v * step
     # onto the shape itself, but never through it: a fifth of a cell of thickness stays on each side
+    real = torch.zeros(len(v), dtype=torch.bool, device=v.device)
     for a in range(0, len(v), 4_000_000):
         d, q = nearest(v[a:a + 4_000_000])
         away = v[a:a + 4_000_000] - q
         pull = d < 1.7 * step
+        real[a:a + 4_000_000] = pull
         v[a:a + 4_000_000] = torch.where(pull[:, None], q + away * (.2 * step / d.clamp_min(1e-9))[:, None].clamp_max(1), v[a:a + 4_000_000])
-    return v, f, step
+    return stretched(v, f, ~real), f, step
+
+
+def stretched(v, f, bridge, rounds=60):
+    """what was bridged lies on nothing; it is drawn tight between the real parts around it, like cloth"""
+    use = bridge[f].any(1)
+    i, j = f[use][:, [0, 1, 2]].T.reshape(-1), f[use][:, [1, 2, 0]].T.reshape(-1)
+    many = torch.zeros(len(v), device=v.device).index_add_(0, i, torch.ones(len(i), device=v.device)).clamp_min(1)[:, None]
+    for _ in range(rounds):
+        v = torch.where(bridge[:, None], torch.zeros_like(v).index_add_(0, i, v[j]) / many, v)
+    return v
 
 
 def skin(field):

@@ -26,7 +26,8 @@ A picture that looks to the right is mirrored by the command, and it says so: a 
 
 ## Prompts for an image tool
 
-Any tool that keeps a person the same from picture to picture will do. Make the front first, choose it with the user, then give it to the tool as the
+Use Qwen-Image 2.1 on the user's own computer: what it is, its licence and how to ask are in [views.md](views.md). Any other tool that keeps a person the same from picture to picture
+will do too. Make the front first, choose it with the user, then give it to the tool as the
 reference for the other two. Fill in the person once and keep that sentence the same in all three.
 
 **Front**
