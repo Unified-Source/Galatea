@@ -1,7 +1,8 @@
 # Galatea
 
 **Pictures to 3D game assets, on your own computer.** Galatea is a skill for Claude Code: you say what you want, Claude runs the steps, checks them and
-shows you the result. Nothing is uploaded, and there is no account and no fee.
+shows you the result. Galatea's own code uploads nothing and has no account and no fee of its own; Claude Code has its own account, and the pictures
+Claude looks at while it works go to Anthropic as in any Claude Code session.
 
 - **Heads.** Three portraits of one person (front, half, side) become a realistic head: grey shape first, then real skin with its freckles and pores, brows and
   lashes as single hairs. No graphics card and no AI model needed.

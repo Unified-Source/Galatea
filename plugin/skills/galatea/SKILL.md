@@ -5,7 +5,7 @@ description: Makes 3D game assets on the user's own computer with Galatea. Use i
 
 # Galatea
 
-One command does the work, everything runs on this computer, and nothing is uploaded:
+One command does the work, everything runs on this computer, and Galatea itself uploads nothing:
 
 ```
 python "${CLAUDE_PLUGIN_ROOT}/galatea/galatea.py" <doctor|setup|head|make|look|surface|check|status|changes>

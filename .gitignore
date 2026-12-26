@@ -8,6 +8,7 @@ models/
 weights/
 vendor/
 out/
+galatea-out/
 trials/
 logs/
 *.safetensors
@@ -22,3 +23,11 @@ logs/
 !tests/fixtures/**
 # Godot's own cache
 .godot/
+# editors and systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+*.log

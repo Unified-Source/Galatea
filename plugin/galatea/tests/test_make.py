@@ -228,6 +228,7 @@ class Camera(unittest.TestCase):
             self.assertLess(abs(camera.fit(v, np.array(Image.fromarray(m.astype(np.uint8) * 255).resize((800, 800))), front=True)["azimuth"]), 91)
 
 
+@unittest.skipUnless(torch, "PyTorch is not in this Python")
 class Skin(unittest.TestCase):
     def close(self, v, f, **k):
         import solid
