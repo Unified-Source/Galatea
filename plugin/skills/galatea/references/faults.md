@@ -52,3 +52,13 @@
 ## Always
 
 Read the log that the message names. If a step fails twice in the same way, stop and tell the user what you know: which step, its last line, what you tried.
+
+## Skeleton and movements
+
+| What you see | Why | Do |
+|---|---|---|
+| "the rig step takes a model of one piece" | several meshes in the file | the model as `surface` wrote it; or join the parts in Blender |
+| "does not stand on the ground", "moved or turned" | the model is not placed as `make` places it | put it on y = 0, looking to +z, and apply the move to its points |
+| "these places cannot be right" | a joint in `joints.json` is missing, too high, or left and right are changed over | the sentence names it; the model's own left is at +x |
+| long points of cloth between arm and body | the arm lies against the cloth in the model | `limb` smaller, `cloak` and `bare`: [rig.md](rig.md) |
+| feet slide in the game | the model goes ahead at another speed than its walk | `pace_m_a_second` in `result.json` |

@@ -8,6 +8,7 @@
     python galatea.py make PICTURE --kind prop --height 0.6    one picture -> a painted model (prop, building or creature)
     python galatea.py look FILE.glb OUT_FOLDER            stills of a head in Godot, with Galatea's skin material
     python galatea.py surface MODEL.glb --kind prop --material iron     relief, roughness and metal for a flat model
+    python galatea.py rig MODEL.glb --name NAME           a two-legged creature gets a skeleton: the joints to look at; then --joints-right: it waits and walks
     python galatea.py check MODEL.glb                     are the relief, shade and shine maps of this file sound
     python galatea.py status                              the results so far
     python galatea.py changes                             which files of Galatea you have changed
@@ -49,6 +50,8 @@ def status(args):
         rows.append((f.parent.name, "make", "waits for a person's yes to SHEET.jpg" if (f.parent / "result.json").exists() else "not finished; run the same words again", f.parent))
     for f in sorted(root.glob("surface/*/result.json")):
         rows.append((f.parent.name, "surface", json.loads(f.read_text(encoding="utf-8")).get("verdict", "?"), f.parent))
+    for f in sorted(root.glob("rig/*/joints.json")):
+        rows.append((f.parent.name, "rig", "waits for a person's look at POSES.jpg" if (f.parent / "result.json").exists() else "waits for a look at PLAN.jpg", f.parent))
     if not rows:
         print("no results yet in", root)
     for name, kind, state, where in rows:
@@ -80,6 +83,8 @@ def main(argv=None):
             return inside("heads", HERE / "make/make.py", rest)
         if word == "surface":
             return inside("heads", HERE / "surface/surface.py", rest)
+        if word == "rig":
+            return inside("heads", HERE / "rig/rig.py", rest)
         if word == "check":
             if not rest:
                 print("name one or more GLB files")
