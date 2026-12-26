@@ -11,6 +11,8 @@ Claude looks at while it works go to Anthropic as in any Claude Code session.
 - **Props, buildings, creatures.** One picture of a thing becomes a painted 3D model, then a light game model with relief and materials. This runs the open models
   Pixal3D and TRELLIS.2 on your own NVIDIA card. Everything else works without a card.
 
+- **Skeleton and walk.** A creature on two legs gets a skeleton and two movements, waiting and walking, and takes on movement files of your own.
+
 ## Install
 
 You need [Claude Code](https://claude.com/claude-code), Python 3.11 or newer and [Blender](https://www.blender.org/download/) 4.2 or newer.
@@ -77,7 +79,7 @@ Three examples, each from one picture and a sheet of its sides (the creature fro
 
 What is not right on these two: on the chest's back some iron colour lies on the wood beside the bands, and the back roof of the house has two grooves with pale paint in them.
 
-One creature made, standing still, no rig:
+One creature made, standing still:
 
 ![A giant tortoise with moss and mushrooms on its shell: the picture, the finished model, its shape in grey](docs/showcase/tortoise.jpg)
 
@@ -86,8 +88,9 @@ accept them on Meta's page yourself.
 
 ## What it cannot do yet
 
-- No teeth, no tongue, no face movements, no bodies and no rigging. Long hair in single strands is there, but needs patience and a good eye.
+- No teeth, no tongue, no face movements and no bodies. Long hair in single strands is there, but needs patience and a good eye.
 - Not made for cartoon faces, and not tried with children. A short beard is all right: the jaw under it is worked out from the beard's edge, so it is a good guess, not a measure. A long one hides too much.
+- The skeleton is for creatures on two legs with two arms. Four legs, wings, tails and single fingers do not move. Cloth goes along with the body; it does not blow or fall by itself. The joints are guessed first and need a look.
 - Props come as one closed skin: lids, doors and wheels are not parts of their own. With one picture only, the sides it does not show are a guess.
 - `make` was measured on one kind of card, an RTX 3090 with 24 GB: about ten minutes a model. With the sheet of four views it took 16 to 23 GB of the card's memory, and one reading in seven did not fit at all (another seed did); from one picture it took up to 12.3 GB. A 16 GB card should do for one picture, but nobody has tried; smaller ones are refused.
   This part runs on Windows only.
@@ -97,10 +100,7 @@ accept them on Meta's page yourself.
 
 ## Planned for future updates
 
-- **Rigging:** a skeleton and movement for the models, so they can walk and not only stand.
-- **Bodies:** whole characters to go with the heads.
-
-Both are being worked on and neither is in this version. There is no date yet.
+- **Bodies:** whole characters to go with the heads. Being worked on, not in this version, no date yet.
 
 ## Without Claude
 
@@ -110,6 +110,7 @@ Everything is one command, and Claude only calls it:
 python plugin/galatea/galatea.py doctor
 python plugin/galatea/galatea.py head ada front.png half.png side.png
 python plugin/galatea/galatea.py make chest.png --kind prop --width 0.9
+python plugin/galatea/galatea.py rig ghoul.glb --name ghoul
 ```
 
 `plugin/skills/galatea` is written for Claude, but it reads well for people too.

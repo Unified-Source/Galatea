@@ -1,6 +1,6 @@
 ---
 name: galatea
-description: Makes 3D game assets on the user's own computer with Galatea. Use it to turn three portraits (front, half, side) of one person into a realistic 3D head with real skin, brows and lashes as a GLB; to turn one picture of a prop, building or creature into a painted 3D model on their own NVIDIA card; to give a flat, plastic or blank-looking GLB model relief, roughness and metal maps; to check whether a GLB's texture maps are sound; or to write the picture prompts these need. Also use it when the user has changed Galatea's own code and it got better. Not for people's bodies, animation, 2D art, or models that exist only in an online service.
+description: Makes 3D game assets on the user's own computer with Galatea. Use it to turn three portraits (front, half, side) of one person into a realistic 3D head with real skin, brows and lashes as a GLB; to turn one picture of a prop, building or creature into a painted 3D model on their own NVIDIA card; to give a flat, plastic or blank-looking GLB model relief, roughness and metal maps; to give a two-legged creature a skeleton with a waiting and a walking movement; to check whether a GLB's texture maps are sound; or to write the picture prompts these need. Also use it when the user has changed Galatea's own code and it got better. Not for people's bodies, face movements, drawn animation, 2D art, or models that exist only in an online service.
 ---
 
 # Galatea
@@ -8,7 +8,7 @@ description: Makes 3D game assets on the user's own computer with Galatea. Use i
 One command does the work, everything runs on this computer, and Galatea itself uploads nothing:
 
 ```
-python "${CLAUDE_PLUGIN_ROOT}/galatea/galatea.py" <doctor|setup|head|make|look|surface|check|status|changes>
+python "${CLAUDE_PLUGIN_ROOT}/galatea/galatea.py" <doctor|setup|head|make|look|surface|rig|check|status|changes>
 ```
 
 Results go to `galatea-out` in the folder the command is called from (or to `GALATEA_OUT`). Settings and packages live in
@@ -29,8 +29,9 @@ then run it again with `--yes`. `make` needs `setup models` besides, a much larg
 | one picture, but more sides are needed | [references/views.md](references/views.md): point the user to Qwen-Image 2.1 for the other sides, with prompts |
 | one picture of a thing, a building or an animal | a model, below |
 | a GLB that looks flat, plastic or blank | a surface, below |
+| a creature on two legs that has to move | a skeleton, below |
 | a GLB and the question whether its maps are sound | `check FILE.glb`. Its limits come from things with relief; a head from Galatea is only checked for whole, rightly turned maps |
-| a person's body, a rig, animation, a cartoon head | not in this version. Say so plainly |
+| a person's body, a rig for four legs or wings, moving fingers or faces, a cartoon head | not in this version. Say so plainly |
 
 ## A head
 
@@ -69,6 +70,16 @@ For a model whose colour and outline the user likes but that looks flat.
 3. Read `result.json`, then look at both models, before and after, side by side and in the light they will be used in.
 
 Kinds, materials, recipes and what the verdicts mean: [references/surfaces.md](references/surfaces.md).
+
+## A skeleton and movements
+
+For a creature on two legs with two arms, from its light game model. No card needed.
+
+1. `rig MODEL.glb --name NAME` guesses the joints and stops. **Look at `PLAN.jpg` yourself** and correct `joints.json` until each joint sits inside its limb.
+2. `rig NAME --joints-right` binds the skin and writes `NAME.glb` with the movements `wait` and `walk`. That flag means the plan was looked at; do not set it blindly.
+3. Look at `POSES.jpg` and `walk.gif`, name what is drawn out or looks wrong, then show both to the user and wait for their yes. Pass on the pace it prints: the game needs it.
+
+Cloaks and rags, movements of the user's own, use in a game: [references/rig.md](references/rig.md).
 
 ## Habits that keep the results honest
 
