@@ -89,12 +89,14 @@ def shape(H, W, run, do, pictures):
                 print("note:", x[5:])
         if code:
             raise Stop("\n".join("- " + x[8:] for x in said.splitlines() if x.startswith("PICTURE ")))
+    if "read" in do:
+        (H / "eye.json").unlink(missing_ok=True)  # it belongs to the cameras that are solved now
     if "prep" in do:
         run("prep", py("prep.py", H, *(H / f"in/{v}.png" for v in ("front", "half", "side")), W.get("pupils", 62.)))
-    for name, args in (("read", ["read.py"]), ("fine", ["fine.py", "fit.npz", "cams.json", "fine.npz"]), ("cheeks", ["cheeks.py", "fine.npz", "cams.json", "soft.npz"]),
+    for name, args in (("read", ["read.py"]), ("eyes", ["eyes.py", "place"]), ("fine", ["fine.py", "fit.npz", "cams.json", "fine.npz"]), ("cheeks", ["cheeks.py", "fine.npz", "cams.json", "soft.npz"]),
                        ("orbit", ["orbit.py", "soft.npz", "soft.npz"]), ("sculpt", ["sculpt.py", "soft.npz", "sc.npz"]), ("trim", ["trim.py", "sc.npz", "trim.npz"]),
                        ("parts", ["parts.py", "trim.npz", "head.npz"]), ("neck", ["neck.py"]), ("ears", ["ears.py"]), ("measure", ["measure.py", "head.npz", "cams.json"])):
-        if name in do:
+        if name in do or name == "eyes" and "fine" in do:  # the balls are placed once the cameras are known, before the lids are laid on them
             said, _ = run(name, py(*args))
             if name == "measure":
                 print(last_line(said))

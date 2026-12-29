@@ -12,9 +12,9 @@ come from an image tool. Their quality decides the head's quality more than anyt
 - Soft light from the front, without hard shadows and without a coloured lamp.
 - Camera at eye height, from about two metres with a long lens, so the nose does not grow. The head level.
 - No glasses, no strong make-up, bare neck down to the collar.
-- A shaved face is best. A short, trimmed beard works: the jaw is looked for a few millimetres inside its edge. Say that this jaw is a guess. With a long beard, ask for pictures without it.
+- A shaved face or a stubble is best: through a stubble the jaw is seen. A short, trimmed beard works: the jaw is looked for a few millimetres inside its edge. Say that this jaw is a guess. With a long beard, ask for pictures without it.
 - Large: the pupils of the front picture at least 190 pixels apart (1024 x 1536 with the head filling the picture is good). Enlarging a small one does not help.
-- Realistic. Drawn or cartoon faces are not what this was made for.
+- Realistic, or drawn in the manner of an animated film with light and shade on the face (then set `sculpt` in [hair-and-skin.md](hair-and-skin.md)). A flat cartoon does not work, and very big eyes come out smaller than drawn.
 
 | Picture | The head | How to see that it is wrong |
 |---|---|---|

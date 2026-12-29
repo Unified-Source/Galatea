@@ -13,6 +13,10 @@
 | the profile is right but the eyes sit wrong | the side picture is not a true profile | a new side picture; nothing else helps |
 | the ears sit too high, too low or too flat | hair covers them, or the front and the side picture contradict each other | `ear` in `character.json`, see heads.md; `--from neck` |
 | the mouth smiles or looks sour | the portraits do | calm portraits |
+| the hair is one smooth cap without locks | there was no sculpt: `--no-sculpt`, no card, or its memory ran out | `portrait/log/sculpt.txt` says which; close other programs on the card, then `portrait NAME --from sculpt` |
+| cheeks or hair sit askew, or are too small | the sculpt was seated badly: `outline` in `portrait/facts.json` is below 0.92 | portraits of one size and one hairstyle in all three views; another `--seed` |
+| a drawn face looks like an ordinary person | the head keeps a person's build | `"sculpt": {"large": 0.85}` in `character.json`, then `portrait NAME --from build` |
+| the skin looks flat or powdery in an engine | it draws only one of the skin's two shines | `skin-oil` as the weight of a clear coat, see hair-and-skin.md |
 | skin looks washed out or orange in the engine | the engine's light and tone curve | `game.gain`, see heads.md |
 | skin looks like plastic | the plain material of the engine, or too much shine | the skin material in `galatea/heads/godot` |
 | two thin pale lines or a colour step on the cheek | two portraits differ in skin tone | pictures in one light; the command evens out only small differences |
@@ -24,7 +28,7 @@
 |---|---|---|
 | "not plain", "cut off at the edge", "only ... pixels large" | the picture | another picture; do not paint over it |
 | "has ... GB free" | other programs use the card | close them, run the same words again: it goes on where it stopped |
-| "the card ran out of memory" twice, with nothing else on it | this reading of the shape grew too dense (seen once on 24 GB) | another `--seed` |
+| "the card ran out of memory" twice, with nothing else on it | this reading of the shape grew too dense (seen once on 24 GB) | another `--seed`; `portrait` tries two more by itself |
 | one material's colour on its neighbour, pale paint deep in grooves | the paint is guessed where the picture does not show it | `--seed 2` or `3` gives other paint and another shape; or say so |
 | "not equally high", "not equally wide", "not the mirror image", "exactly four views" | the sheet is not four level views at one scale | have it drawn again with the prompt in make.md; never stretch a view |
 | a lock, a hinge or an awning is there twice, or lies flat in the wall | it shows at the edge of the side views, or the other side has something at the same place | paint it out of the views where it does not belong; or `--seed 2` |

@@ -62,7 +62,7 @@ for k in z.files:
         if n == "eye":  # iris and pupil as plain greys, by the angle from the front
             m = PALE
             me = put(n, v, f, m)
-            q = v[f].mean(1) - [.0312, .0028, -.0107]
+            q = v[f].mean(1) - (z['ball'] if 'ball' in z.files else np.array([.0312, .0028, -.0107]))
             an = np.degrees(np.arccos(np.clip((q @ z['gaze']) / np.linalg.norm(q, axis=1), -1, 1)))
             i1, i2 = mat("iris", (.045, .045, .047), .1), mat("pupil", (.015, .015, .015), .05)
             me.data.materials.append(i1)

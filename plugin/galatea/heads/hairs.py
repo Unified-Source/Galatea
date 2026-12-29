@@ -15,7 +15,7 @@ z = np.load(H / "head.npz")
 V, F = z["P"], z["F"]
 vn = SEE.normals(V, F)
 one = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
-EYE = np.array([.0312, .0028, -.0107])
+EYE = z["ball"] if "ball" in z.files else np.array([.0312, .0028, -.0107])
 tree = cKDTree(V)
 cams = json.loads((H / "cams.json").read_text())
 C = json.loads((H / "character.json").read_text()) if (H / "character.json").exists() else {}

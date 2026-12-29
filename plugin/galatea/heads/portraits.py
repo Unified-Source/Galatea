@@ -97,14 +97,21 @@ def front(im):
         return im, None, False
     x, y, s = box
     h, w = im.shape[:2]
-    cut = s < .42 * w or abs(x / w - .5) > .1
-    if cut:
-        im = crop(im, x, y - .95 * s, 2.1 * s)
-        x, y = 1.05 * s, .95 * s
-    o = find(im)
-    # the eyes must lie where that face has them: two fifths of its width apart, a little over its middle, round and clear
-    ok = o and .31 < o["D"] / s < .50 and abs(o["mid"] - x) < .12 * s and -.24 < (o["y"] - y) / s < .02 and min(o["r_iris"][3], o["l_iris"][3]) > 6
-    return im, o if ok else None, cut
+
+    def look(im, x, y):
+        o = find(im)
+        # the eyes must lie where that face has them: two fifths of its width apart, a little over its middle, round and clear
+        ok = o and .31 < o["D"] / s < .50 and abs(o["mid"] - x) < .12 * s and -.24 < (o["y"] - y) / s < .02 and min(o["r_iris"][3], o["l_iris"][3]) > 6
+        return o if ok else None
+
+    if not (s < .42 * w or abs(x / w - .5) > .1):
+        o = look(im, x, y)
+        if o:
+            return im, o, False
+    # cut to the face: a small face needs it, and with less hair and shirt in the picture nothing else is taken for an eye
+    im = crop(im, x, y - .95 * s, 2.1 * s)
+    o = look(im, 1.05 * s, .95 * s)
+    return im, o, True
 
 
 def alike(im, o):

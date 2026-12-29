@@ -1,5 +1,6 @@
-"""finds the two irises and the line of the mouth in a front portrait, with nothing given.  import eyes; eyes.front(picture RGB) -> dict; or: eyes.py PICTURE ... prints and draws"""
-import sys, numpy as np, cv2
+"""finds the two irises and the line of the mouth in a front portrait, with nothing given.  import eyes; eyes.front(picture RGB) -> dict; or: eyes.py PICTURE ... prints and draws
+HEAD=folder eyes.py place -> eye.json: where this head's eyeballs lie, so that they look at the painter and their irises stand where they are painted"""
+import json, os, sys, numpy as np, cv2
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -34,6 +35,18 @@ def skin(l, t, wide=1.):  # l: Lab picture, already a little soft
     return (np.abs(np.degrees(np.arctan2(l[..., 2], l[..., 1])) - t["hue"])
             < 24 * wide) & (np.abs(np.log(np.maximum(c, .1) / L / t["rel"])) < .62 *
                             wide) & (L > .50 * t["L"]) & (L < 1.6 * t["L"]) & (c > .35 * t["rel"] * t["L"])
+
+
+def as_crown(l, on, t):  # points nearer to the colour of the hair on top of the head than to the skin's: brown skin and auburn hair pass one another's tests. on: the person; t: the skin's tone (L, a)
+    top = np.flatnonzero(on.any(1))
+    band = slice(top[0] + 25, top[0] + 100) if len(top) else slice(0)
+    c = l[band][cv2.erode(on.astype("u1"), np.ones((21, 21), "u1"))[band] > 0]
+    if len(c) < 500: return np.zeros(on.shape, bool)
+    tone = np.array([t["L"], t["a"]])
+    c = np.median(c[:, :2], 0) / tone - 1
+    if np.hypot(*c) < .2 or c[1] < -.6: return np.zeros(on.shape, bool)  # a bald head, or hair and skin of one colour; and black, brown-black or grey hair, which the usual tests tell from skin better than this one does
+    at = l[..., :2] / tone - 1
+    return np.linalg.norm(at - c, axis=2) < np.linalg.norm(at, axis=2)
 
 
 def within(
@@ -109,6 +122,59 @@ def bearded(L, tn, mouth_y, mid):
     """does hair cover the chin of a front view (L: its lightness, 275.5 points between the pupils)?  Shaved chins measured 1.02 to 1.10 of the cheek's lightness, a short beard .66"""
     q = cv2.GaussianBlur(L, (0, 0), 6)[int(mouth_y) + 75:int(mouth_y) + 130, int(mid) - 60:int(mid) + 60]
     return bool(q.size and np.median(q) < .85 * tn["L"])
+
+
+def brows(l, lashes, mid, mm=.2245):
+    """the outline of each brow in a view (l: the picture in Lab; lashes: the upper lash lines; mid: the middle of the face, None in the side view).  A brow is darker than what lies within 9 mm round it,
+    it lies over an eye, clear of the lashes, and it has a colour of its own: what sets it off best from the skin beside it, lightness or colour, is measured on the brow itself, so that neither gloss on it nor shade beside it counts"""
+    if not lashes:
+        return []
+    k = int(9 / mm) * 2 + 1
+    soft = cv2.GaussianBlur(l.astype("f4"), (0, 0), 2)
+    f = soft[..., 0]
+    look_ = np.dstack([np.log(np.maximum(f, 3)), soft[..., 1] / np.maximum(f, 8), soft[..., 2] / np.maximum(f, 8)])
+    small = cv2.resize(f, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
+    skin_ = cv2.GaussianBlur(cv2.morphologyEx(small, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k // 2 | 1, k // 2 | 1))), (0, 0), 6)
+    dark = 1 - f / np.maximum(cv2.resize(skin_, f.shape[::-1], interpolation=cv2.INTER_LINEAR), 1)
+    x, y, out = np.arange(l.shape[1]), np.arange(l.shape[0])[:, None], []
+    for lash in lashes:
+        q = np.array(sorted(map(list, lash)), float)
+        low = np.interp(x, q[:, 0], q[:, 1]) - 3.4 / mm
+        zone = (y < low) & (y > q[:, 1].min() - 34 / mm) & (x > q[0, 0] - 14 / mm) & (x < q[-1, 0] + 14 / mm)
+        if mid is not None:  # each brow on its own side, also where they meet
+            zone &= ((x - mid) * np.sign(q[:, 0].mean() - mid) > 1.5 / mm)[None]
+        t, _ = cv2.threshold(np.clip(dark[zone] * 400, 0, 255).astype("u1")[:, None], 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        first = m = (dark > max(t / 400, .09)) & zone
+        at = look_[zone]
+        for _ in range(4):
+            a, b = at[m[zone]], at[~m[zone]]
+            if min(len(a), len(b)) < 400:
+                break
+            way = np.linalg.solve(np.cov(a.T) + np.cov(b.T) + np.diag([4e-3, 4e-4, 4e-4]), a.mean(0) - b.mean(0))
+            m = zone & (look_ @ way > (a.mean(0) + b.mean(0)) @ way / 2) & (dark > .03)
+        for m in (m, first):
+            m = cv2.morphologyEx(cv2.morphologyEx(m.astype("u1"), cv2.MORPH_CLOSE, np.ones((9, 15), "u1")), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)))
+            n, lab_, s, c = cv2.connectedComponentsWithStats(m)
+            good = [i for i in range(1, n) if s[i, 2] > 12 / mm and s[i, 1] > q[:, 1].min() - 34 / mm + 3 and q[0, 0] - 4 / mm < c[i, 0] < q[-1, 0] + 4 / mm]
+            if not good:  # nothing, or hair of the head that hangs over it: the other brow stands for both
+                continue
+            m = lab_ == max(good, key=lambda i: s[i, 4])
+            on = np.flatnonzero(m.any(0))  # a brow is about as high at the nose as over the eye: what hangs from it there is shade
+            top = m[:, on].argmax(0)
+            high = np.median(len(m) - m[::-1, on].argmax(0) - top)
+            m[:, on] &= y < cv2.GaussianBlur(top[None].astype("f4"), (31, 1), 6)[0] + 1.25 * high
+            if np.ptp(on) > 1.5 * high:
+                c = max(cv2.findContours(m.astype("u1"), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)
+                out.append(cv2.approxPolyDP(c, 1.5, True)[:, 0].tolist())
+                break
+    return out
+
+
+def stubbled(L, mouth_y, mid):
+    """single hairs on a chin that is as light as the skin: they show as fine grain. Shaved chins measured .6 to 1.3, grey stubble 4.5, a full beard 3.2"""
+    fine = cv2.GaussianBlur(L, (0, 0), 1) - cv2.GaussianBlur(L, (0, 0), 4)
+    a, b = (np.std(fine[int(y0):int(y1), int(mid) - w:int(mid) + w]) for y0, y1, w in ((mouth_y + 75, mouth_y + 130, 60), (430, 480, 75)))
+    return bool(a > 2.2 and a > 1.3 * b)
 
 
 def thins(y):
@@ -358,27 +424,6 @@ def half(im, r0, mouth, tn):
     return o
 
 
-if __name__ == "__main__":
-    out = []
-    for p in sys.argv[2:]:
-        im = cv2.cvtColor(pics.imread(p), cv2.COLOR_BGR2RGB)
-        o = front(im)
-        print(Path(p).name, im.shape[1::-1], o)
-        q = im.copy()
-        if o:
-            for n in ("r_iris", "l_iris"):
-                x, y, r, _ = o[n]
-                cv2.circle(q, (round(x * 8), round(y * 8)), round(r * 8), (0, 255, 0), 2, cv2.LINE_AA, 3)
-            cv2.line(q, (int(o["mid"] - .4 * o["D"]), o["mouth_y"]),
-                     (int(o["mid"] + .4 * o["D"]), o["mouth_y"]), (0, 255, 0), 2)
-        out.append(cv2.resize(q, (300, int(300 * q.shape[0] / q.shape[1])))[:450])
-    m = max(a.shape[0] for a in out)
-    pics.imwrite(
-        sys.argv[1],
-        cv2.cvtColor(np.hstack([cv2.copyMakeBorder(a, 0, m - a.shape[0], 0, 4, 0) for a in out]),
-                     cv2.COLOR_RGB2BGR))
-
-
 def middle(im, start):
     """where the middle of each painted iris really is: the upper lid hides its top, so the dark disc's own middle lies too low and the head would stare.  A circle through the edges to the white at both sides and below.  start: {"l": [x, y, r], "r": ...}; gives the same with x, y, r mended where the edges are clear"""
     from scipy.optimize import least_squares
@@ -404,9 +449,30 @@ def middle(im, start):
     return out
 
 
-BALL = np.array(
-    [.0312, .0028,
-     -.0107])  # the middle of her left eyeball, metres; its radius .0119, the cornea a second ball in front
+def home(H=None):
+    """the middle of the left eyeball, metres: this head's own (eye.json), or where it lies on the net's own face"""
+    f = Path(H or os.environ.get("HEAD", ".")) / "eye.json"
+    return np.array(json.loads(f.read_text())["ball"] if f.exists() else [.0312, .0028, -.0107])
+
+
+BALL = home()  # its radius .0119, the cornea a second ball in front
+
+
+def place(im, start, cam):
+    """the middle of the left eyeball and where it looks. One height for every head left the balls 3 to 5 mm too low on four of four:
+    the irises could reach their painted place only by rolling up, and the lids lay on the wrong part of the ball. Depth is kept: a front picture does not show it"""
+    import see as SEE
+    m, R, at = middle(im, start), SEE.rot(*cam[:3]), np.array([.0312, .0028, -.0107])
+    eye = R[2] / cam[6]  # the painter's eye, in the head's frame
+    for _ in range(6):
+        step = []
+        for k, s in (("l", 1), ("r", -1)):
+            B = at * [s, 1, 1]
+            q = R @ (B + .01036 * (eye - B) / np.linalg.norm(eye - B))
+            px = cam[3] * q[:2] * [1, -1] / (1 - q[2] * cam[6]) + cam[4:6]
+            step.append(((np.array(m[k][:2]) - px) / cam[3] * [1, -1]) @ R[:2] * [s, 1, 0])
+        at = at + np.clip(np.mean(step, 0), -.004, .004)
+    return np.clip(at, [.0275, -.004, -.0107], [.0355, .012, -.0107]), (lambda g: g / np.linalg.norm(g))(eye * [0, 1, 1] - at)
 
 
 def ball(co):  # how far the eye's surface lies from its middle, by the cosine to where it looks
@@ -420,6 +486,9 @@ def gaze(im, start, cam):
     import see as SEE
     m = middle(im, start)
     dy = float(np.mean([m[k][1] - start[k][1] for k in "lr"]))
+    f = Path(os.environ.get("HEAD", ".")) / "eye.json"
+    if f.exists():
+        return np.array(json.loads(f.read_text())["gaze"]), -dy
     to = np.array(start["l"][:2]) + [0, dy]
     a = np.linspace(-.24, .24, 97)
     g = np.stack(np.meshgrid(a, a, indexing="ij"), -1).reshape(-1, 2)
@@ -428,3 +497,29 @@ def gaze(im, start, cam):
     q = (BALL + g * .01036) @ SEE.rot(*cam[:3]).T
     p = cam[3] * q[:, :2] * [1, -1] / (1 - q[:, 2:] * cam[6]) + cam[4:6]
     return g[np.linalg.norm(p - to, axis=1).argmin()], -dy
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["place"]:
+    H = Path(os.environ["HEAD"])
+    at, to = place(cv2.cvtColor(pics.imread(str(H / "views/front.png")), cv2.COLOR_BGR2RGB), json.loads((H / "start.json").read_text())["front"], json.loads((H / "cams.json").read_text())["front"])
+    (H / "eye.json").write_text(json.dumps(dict(ball=at.round(6).tolist(), gaze=to.round(6).tolist())))
+    print("the eyeball's middle, mm from the head's:", (at * 1e3).round(2).tolist(), "it looks up by", round(float(np.degrees(np.arcsin(to[1]))), 1), "degrees")
+elif __name__ == "__main__":
+    out = []
+    for p in sys.argv[2:]:
+        im = cv2.cvtColor(pics.imread(p), cv2.COLOR_BGR2RGB)
+        o = front(im)
+        print(Path(p).name, im.shape[1::-1], o)
+        q = im.copy()
+        if o:
+            for n in ("r_iris", "l_iris"):
+                x, y, r, _ = o[n]
+                cv2.circle(q, (round(x * 8), round(y * 8)), round(r * 8), (0, 255, 0), 2, cv2.LINE_AA, 3)
+            cv2.line(q, (int(o["mid"] - .4 * o["D"]), o["mouth_y"]),
+                     (int(o["mid"] + .4 * o["D"]), o["mouth_y"]), (0, 255, 0), 2)
+        out.append(cv2.resize(q, (300, int(300 * q.shape[0] / q.shape[1])))[:450])
+    m = max(a.shape[0] for a in out)
+    pics.imwrite(
+        sys.argv[1],
+        cv2.cvtColor(np.hstack([cv2.copyMakeBorder(a, 0, m - a.shape[0], 0, 4, 0) for a in out]),
+                     cv2.COLOR_RGB2BGR))

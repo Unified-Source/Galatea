@@ -9,7 +9,7 @@ sys.path.insert(0, str(HERE))
 import pics
 _a = sys.argv
 from scipy.sparse.linalg import splu
-import see as SEE
+import eyes, see as SEE
 from scipy.interpolate import CubicSpline
 
 WHO = json.loads((H / "character.json").read_text(encoding="utf8")) if (H / "character.json").exists() else {}
@@ -18,7 +18,7 @@ START = json.loads((H / "start.json").read_text())
 z = np.load(H / _a[1])
 V, Q, F, mir = z["P"].copy(), z["Q"], z["F"], z["mir"]
 N = len(V)
-EYE = np.array([.0312, .0028, -.0107])
+EYE = eyes.home(H)
 ss = lambda x: (lambda t: t * t * (3 - 2 * t))(np.clip(x, 0, 1))
 one = lambda a: a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-12)
 # ---- human ears: every point of the ear is laid into the smooth cap of its border
@@ -220,6 +220,7 @@ np.savez(H / _a[2],
          mir=mir,
          own_eyes=1,
          gaze=out_gaze,
+         ball=EYE,
          **{k: z[k]
             for k in z.files if k.startswith("c_")},
          **{

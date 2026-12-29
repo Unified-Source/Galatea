@@ -23,7 +23,7 @@ def px(q):
 
 P = z["P"].astype("d")
 V, F, C, n = [P], [z["F"]], [np.full((len(P), 3), 200.)], len(P)
-E = np.array([.0312, .0028, -.0107])
+E = z["ball"] if "ball" in z.files else np.array([.0312, .0028, -.0107])
 G = z["gaze"]
 for k in z.files:
     if k.startswith("v_") and k[2:] in ("eye", "lids", "corner"):

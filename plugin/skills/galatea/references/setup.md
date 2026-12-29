@@ -8,7 +8,7 @@
 | Blender 4.2 or newer (4.5 tested) | heads and surfaces | the user installs it from blender.org. It is found on the PATH and in the usual folders; otherwise set `GALATEA_BLENDER` to the program file |
 | numpy, scipy, OpenCV, Pillow | heads and surfaces | `setup heads` makes an environment of its own for them in `~/.galatea/env/heads` |
 | pymeshlab | only for `surface --kind figure` (even triangles for a creature that will get bones) | `setup figures` adds it; it is under the GPL |
-| the models, PyTorch | only for `make` | `setup models`: about 40 GB to fetch, an NVIDIA card with at least 21 GB free for four level views, 13 GB for one picture (tried on 24 GB cards only; under 16 GB `setup models` refuses), Python 3.11 or 3.12 on Windows |
+| the models, PyTorch | only for `make` and the sculpt of `portrait` | `setup models`: about 40 GB to fetch, an NVIDIA card with at least 21 GB free for four level views, 13 GB for one picture (tried on 24 GB cards only; under 16 GB `setup models` refuses), Python 3.11 or 3.12 on Windows |
 | Godot 4.4 or newer (4.7 tested) | only for `look` and the skin material | optional; `GALATEA_GODOT` |
 
 Heads and surfaces need no graphics card and no AI model. About 8 GB of free memory and 1 GB of disk for each head are enough.

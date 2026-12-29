@@ -6,7 +6,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 H = Path(os.environ["HEAD"])
 sys.path.insert(0, str(HERE))
-import subdiv, see as SEE
+import eyes, subdiv, see as SEE
 from scipy.spatial import cKDTree
 import scipy.sparse as sp
 
@@ -17,7 +17,7 @@ M, Q3 = subdiv.divide(Q, n0)
 V = M @ P
 N = len(V)
 F = np.concatenate([Q3[:, [0, 1, 2]], Q3[:, [0, 2, 3]]])
-EYE = np.array([.0312, .0028, -.0107])
+EYE = eyes.home(H)
 RE = .0119
 e = np.unique(np.sort(np.concatenate([Q[:, [a, (a + 1) % 4]] for a in range(4)]), 1), axis=0)
 E = {

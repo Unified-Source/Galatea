@@ -16,8 +16,9 @@ import see as SEE, eyes, prep
 
 ss = lambda x: (lambda t: t * t * (3 - 2 * t))(np.clip(x, 0, 1))
 MM = .2245  # one point of the front picture at the eyes
-ROWS = (430, 800)  # an ear is looked for between these rows; the pupils stand at 595
+ROWS = (430, 880)  # an ear is looked for between these rows; the pupils stand at 595
 HIGH = (42, 82)  # mm: what an ear may measure from top to lobe
+WHERE = ((-22, 18), (34, 72), (66, 96))  # mm from the pupils' height and the middle: where a top, a lobe and an outer edge can be; anything else was hair, a jaw or a shadow
 FAR = .060  # so far round the ear the skin slides; nearer, and it lies in folds
 
 
@@ -65,6 +66,27 @@ def painted(on, sk, mid):  # each ear of the front picture: top, lobe (rows), ho
         ok = step > 2.5 / MM
         got.append((a, lobe, float(np.percentile(e[a:lobe], 97))) if ok else None)
     return got
+
+
+def skin_edge(sk, mid):  # the outline of the skin alone, without its single specks
+    m = cv2.morphologyEx(sk.astype("u1"), cv2.MORPH_CLOSE, np.ones((9, 9), "u1"))
+    n, part, size, _ = cv2.connectedComponentsWithStats(m)
+    return outline(np.isin(part, 1 + np.flatnonzero(size[1:, 4] > 700)), mid)
+
+
+def before_hair(sk, mid):  # ears that stand before long hair: there the skin's own outline steps out at the top and in at the lobe
+    got = []
+    for e in skin_edge(sk, mid):
+        up = e[:ROWS[1]][::-1]
+        top, out = jump(up, ROWS[1] - 1 - int(595 + 14 / MM), ROWS[1] - ROWS[0])  # looked for from a little under the pupils upwards
+        top = ROWS[1] - 1 - top
+        lobe, step = jump(e, top + int(HIGH[0] / MM), top + int(HIGH[1] / MM))
+        got.append((top, lobe, float(np.percentile(e[top:lobe], 97))) if min(out, step) > 2.5 / MM else None)
+    return got
+
+
+def likely(got, edges):  # the ears that can be ears, each with the outline it was read from
+    return [(g, e) for g, e in zip(got, edges) if g and all(a < (x - o) * MM < b for x, o, (a, b) in zip(g, (595, 595, 0), WHERE))]
 
 
 def ends(line):  # where every run of skin begins and ends
@@ -144,13 +166,17 @@ class Ear:
         return R
 
 
-def model(P, F, c, mid):  # the same reading on the model's own outline
+def drawn(P, F, c):  # the model's own outline, filled
     p = through(c, P)
     on = np.zeros((prep.H_, prep.W), "u1")
     for k in range(0, len(F), 4096):
         for t in np.round(p[F[k:k + 4096]] * 8).astype("i4"): cv2.fillConvexPoly(on, t, 1, 8, 3)
+    return on > 0
+
+
+def model(P, F, c, mid):  # the same reading on it
     got = []
-    for e in outline(on > 0, mid):
+    for e in outline(drawn(P, F, c), mid):
         up = e[ROWS[0]:ROWS[1]][::-1]
         top = ROWS[1] - 1 - jump(up, 60, len(up) - 60)[0]
         lobe, _ = jump(e, top + int(HIGH[0] / MM * .6), top + int(HIGH[1] / MM * 1.15))
@@ -158,10 +184,24 @@ def model(P, F, c, mid):  # the same reading on the model's own outline
     return np.mean(got, 0)
 
 
+def rim(E, P, F, c, mid, see):  # the ear's outer edge from the top to the lobe as it is painted, row by row: a lobe that hangs free or grows straight into the cheek is a matter of millimetres
+    y = through(c, P)[:, 1]
+    own = np.mean(outline(drawn(P, F, c), mid), 0)
+    rows = np.arange(len(own))
+    top, lobe = np.mean([g[0] for g, _ in see]), np.mean([g[1] for g, _ in see])
+    d = np.mean([e for _, e in see], 0) - own
+    d = cv2.GaussianBlur(np.clip(d * MM, -9, 3)[:, None].astype("f4"), (1, 41), 9)[:, 0] * ss((rows - top) / (9 / MM)) * ss((lobe + 3 / MM - rows) / (3 / MM))
+    R = P.copy()
+    x = np.interp(y[E.i], rows, d) * ss((E.high * 1e3 - 1) / 8) * 1e-3
+    R[E.i, 0] += x
+    R[E.mir[E.i], 0] -= x
+    return R, d
+
+
 def main():
     H = Path(os.environ["HEAD"])
     W = json.loads((H / "character.json").read_text(encoding="utf8")) if (H / "character.json").exists() else {}
-    say, set_ = W.get("ear", {}), {}
+    say = W.get("ear", {})
     if say is False or W.get("ears", "human") != "human":
         print("ears left as they are")
         return
@@ -172,11 +212,12 @@ def main():
     lab = {v: eyes.lab(im[v]) for v in im}
     sk = {v: eyes.skin(cv2.GaussianBlur(lab[v], (0, 0), 2.), st["tone"], 1.35) for v in im}
     on = cv2.morphologyEx((prep.ground(im["front"], lab["front"]) > 9).astype("u1"), cv2.MORPH_OPEN, np.ones((7, 7), "u1")) > 0
+    for v in sk:  # hair of nearly the skin's colour is no ear
+        sk[v] &= ~eyes.as_crown(cv2.GaussianBlur(lab[v], (0, 0), 2.), cv2.morphologyEx((prep.ground(im[v], lab[v]) > 9).astype("u1"), cv2.MORPH_OPEN, np.ones((7, 7), "u1")) > 0, st["tone"])
     mid = float(through(cams["front"], np.array([[0, 0, -.09]]))[0, 0])
-    see = [g for g in painted(on, sk["front"], mid) if g]
+    see = likely(painted(on, sk["front"], mid), outline(on, mid)) or likely(before_hair(sk["front"], mid), skin_edge(sk["front"], mid))
     if not see and not say:
         print("NOTE hair or the ground hides the ears in the front picture: they stay where the net has them. \"ear\" in character.json moves them.")
-        return
     f0 = np.load(H / "fit.npz")
     V0 = f0["V0"]
     import base
@@ -187,7 +228,7 @@ def main():
     now = dict(up=0., back=0., out=0., size=1.)
     was = model(P, z["F"], cams["front"], mid)
     if see:
-        want = np.mean(see, 0)
+        want = np.mean([g for g, _ in see], 0)
         c, R = cams["side"], SEE.rot(*cams["side"][:3])
         ear = E.i[E.high > .005]  # what stands out from the head
         ear = np.r_[ear, z["mir"][ear]]
@@ -205,18 +246,25 @@ def main():
             t, l, o = model(M, z["F"], cams["front"], mid)
             a, b, x = near(M)
             back, top = side(sk["side"], a, b, x)
-            tops = [g[0] for g in see if g[1] - g[0] > HIGH[0] / MM] + ([top] if top is not None else [])
+            tops = [g[0] for g, _ in see if g[1] - g[0] > HIGH[0] / MM] + ([top] if top is not None else [])
             goal = [np.mean(tops), want[1]] if tops and HIGH[0] < (want[1] - np.mean(tops)) * MM < HIGH[1] else [want[1] - (l - t + b - a) / 2, want[1]]
             now["size"] = float(np.clip(now["size"] * 2 * (goal[1] - goal[0]) / (l - t + b - a), .85, 1.18))
-            now["up"] = clip("up", (t + l + a + b) / 4 - sum(goal) / 2, -.02, .02)  # both pictures stand level, with the pupils on one line; where they contradict each other, the middle
+            seen = np.mean([g[:2] for g, _ in see])  # the front picture shows the ear against the ground from top to lobe, the side picture its top under the hair
+            there = top + (b - a) / 2 if top is not None else seen
+            now["up"] = clip("up", .7 * ((t + l) / 2 - seen) + .3 * ((a + b) / 2 - there), -.02, .02)  # heads are never held alike in two pictures: the front one counts more
             now["out"] = clip("out", want[2] - o, -.008, .012)
             if back is not None: now["back"] = clip("back", (back - x) * np.sign(-R[0, 2]), -.0035, .010)  # forward only a little: the temple would push up into a ridge
         want = np.array([*goal, want[2]])
     now.update({k: float(say[k]) * (1 if k == "size" else 1e-3) for k in say if k in now})
     z["P_ear"], z["P"] = P, E.at(**now)
-    z["ear"] = np.zeros(len(P), bool)
+    if see and not say:
+        z["P"], d = rim(E, z["P"], z["F"], cams["front"], mid, see)
+        print("ears: the outer edge moved by %.1f to %.1f mm" % (d.min(), d.max()))
+    z["ear"] = np.zeros(len(P), bool)  # the portrait keeps its sculpt and its hair away from these
     on = E.i[E.high > .003]
     z["ear"][np.r_[on, z["mir"][on]]] = True
+    z["ear_high"] = np.zeros(len(P), "f4")  # mm, how far each point stands out from the head: at its root hair may grow
+    z["ear_high"][np.r_[E.i, z["mir"][E.i]]] = np.tile(E.high * 1000, 2)
     a, b = was, model(z["P"], z["F"], cams["front"], mid)
     np.savez(H / "head.npz", **z)
     if see:

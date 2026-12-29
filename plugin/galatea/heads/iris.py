@@ -8,8 +8,10 @@ import pics
 
 H = Path(os.environ["HEAD"])
 N = 512
-st = json.loads((H / "start.json").read_text())["front"]
 im = cv2.cvtColor(pics.imread(str(H / "views/front.png")), cv2.COLOR_BGR2RGB)
+import eyes
+
+st = eyes.middle(im, json.loads((H / "start.json").read_text())["front"])  # the lid hides the top: the dark part's own middle lies too low
 J = json.loads((H / "marks.json").read_text())["front"]
 ss = lambda x: (lambda t: t * t * (3 - 2 * t))(np.clip(x, 0, 1))
 lab = cv2.cvtColor(im.astype("f") / 255, cv2.COLOR_RGB2LAB)

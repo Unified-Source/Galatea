@@ -48,7 +48,7 @@ L = {
 }
 f, pt = L["front"], J["front"]["points"]
 eye = z["gaze"]
-E = A([.0312, .0028, -.0107])
+E = z["ball"] if "ball" in z.files else np.array([.0312, .0028, -.0107])
 pu = see("front", A([E + eye * .0095, (E + eye * .0095) * [-1, 1, 1]]))
 lashL, lashR = g("lash"), g("lash", True)
 seam = np.r_[g("seam"), g("seam", True)]

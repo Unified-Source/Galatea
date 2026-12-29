@@ -4,6 +4,7 @@
     GALATEA_OUT       results                                           default: ./galatea-out where the command was called
     GALATEA_GODOT     the Godot program, only for `look`                default: found on the PATH
     GALATEA_BLENDER   the Blender program                               default: found on the PATH or in the usual folders
+    GALATEA_RENDER_CARD  a part of the name of the graphics card that paints `portrait`'s pictures      default: none, the processor paints them
 
 What `galatea.py setup` finds or makes is written to <GALATEA_HOME>/config.json. An environment variable wins over the file.
 Standard library only: this file also runs before anything is installed, and inside Blender.

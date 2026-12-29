@@ -35,7 +35,7 @@ srgb = lambda c: np.clip(c, 0, 1)**(1 / 2.2) * 255
 ss = lambda x: (lambda t: t * t * (3 - 2 * t))(np.clip(x, 0, 1))
 g = lambda a, s: cv2.GaussianBlur(a.astype("f"), (0, 0), s)
 LUM = np.array([.21, .72, .07], "f")
-EYE = np.array([.0312, .0028, -.0107])
+EYE = z["ball"] if "ball" in z.files else np.array([.0312, .0028, -.0107])
 near_eye = lambda P, a, b, dy=0: np.hypot((np.abs(P[..., 0]) - .0305) / a,
                                           (P[..., 1] - .001 - dy) / b) * np.where(P[..., 2] > -.04, 1, 9)
 lash = np.concatenate([V[z["c_lashU"]], V[z["c_lashL"]]])
