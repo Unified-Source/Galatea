@@ -76,9 +76,9 @@ set `gain`, run `--from game`, look again. Twice is enough. Judge it in the ligh
 
 ## Hair
 
-Off unless asked for, and the least finished part. `"falls": {}` in `character.json` gives long loose hair, parted in the middle, in single strands
-(`--from falls`). It takes several tries and a person's eye. Any other hair is made elsewhere and set on the head.
+The head's own step makes brows and lashes only. Hair on the scalp, a beard in single hairs and the skin for close-ups come from the next command, `portrait NAME`: [hair-and-skin.md](hair-and-skin.md).
+An older way is still there for the light head in a game: `"falls": {}` in `character.json` gives long loose hair, parted in the middle (`--from falls`).
 
 ## What it cannot do
 
-No teeth or tongue, no face shapes (blinking, smiling), no body. A beard is colour and fine relief on the skin, not single hairs, and keeps to the short kind; the hair of the scalp stops at its edge. A head from one single picture is not possible: the depth would be invented.
+No teeth or tongue, no face shapes (blinking, smiling), no body. A beard is colour and fine relief on the skin and keeps to the short kind; `portrait` grows its hairs. A head from one single picture is not possible: the depth would be invented.

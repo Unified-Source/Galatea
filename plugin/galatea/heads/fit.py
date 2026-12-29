@@ -11,7 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 H = Path(os.environ['HEAD'])
 sys.path.insert(0, str(HERE))
-import base, rings
+import base, rings, eyes
 from scipy.linalg import cho_factor, cho_solve
 from scipy.optimize import least_squares
 from scipy.interpolate import PchipInterpolator, splprep, splev
@@ -201,7 +201,7 @@ wing = [
     i for i in range(len(V0))
     if V0[i, 0] > .010 and V0[i, 0] < .024 and -.052 < V0[i, 1] < -.028 and V0[i, 2] > -.012 and is_h[i]
 ]
-EYE = np.array([.0312, .0028, float(os.environ.get('EZ', '-.0107'))])
+EYE = eyes.home()
 RE = .0119  # her left eyeball: 12.3 mm behind the front of the cornea
 cam = dict(front=np.array([0, 0, 0, F0, 518, 595, .7]),
            half=np.array([.72, 0, 0, F0, 370, 595, .7]),
@@ -347,7 +347,7 @@ print("points", len(head), "unknown", nP, "held",
       len(back) + len(foot))
 SM0 = 0
 # ---- the surface between the lines: the push stays smooth, and the painted skin's shading says which way it faces
-import cv2, eyes, prep, see as SEE
+import cv2, prep, see as SEE
 from PIL import Image
 import scipy.sparse as sp
 

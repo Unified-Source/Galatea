@@ -1,6 +1,6 @@
 ---
 name: galatea
-description: Makes 3D game assets on the user's own computer with Galatea. Use it to turn three portraits (front, half, side) of one person into a realistic 3D head with real skin, brows and lashes as a GLB; to turn one picture of a prop, building or creature into a painted 3D model on their own NVIDIA card; to give a flat, plastic or blank-looking GLB model relief, roughness and metal maps; to give a two-legged creature a skeleton with a waiting and a walking movement; to check whether a GLB's texture maps are sound; or to write the picture prompts these need. Also use it when the user has changed Galatea's own code and it got better. Not for people's bodies, face movements, drawn animation, 2D art, or models that exist only in an online service.
+description: Makes 3D game assets on the user's own computer with Galatea. Use it to turn three portraits (front, half, side) of one person into a realistic 3D head with real skin, brows and lashes as a GLB; to give such a head hair, brows and beard hair by hair, close-up skin and eye maps, and pictures in studio light; to turn one picture of a prop, building or creature into a painted 3D model on their own NVIDIA card; to give a flat, plastic or blank-looking GLB model relief, roughness and metal maps; to give a two-legged creature a skeleton with a waiting and a walking movement; to check whether a GLB's texture maps are sound; or to write the picture prompts these need. Also use it when the user has changed Galatea's own code and it got better. Not for people's bodies, face movements, drawn animation, 2D art, or models that exist only in an online service.
 ---
 
 # Galatea
@@ -8,7 +8,7 @@ description: Makes 3D game assets on the user's own computer with Galatea. Use i
 One command does the work, everything runs on this computer, and Galatea itself uploads nothing:
 
 ```
-python "${CLAUDE_PLUGIN_ROOT}/galatea/galatea.py" <doctor|setup|head|make|look|surface|rig|check|status|changes>
+python "${CLAUDE_PLUGIN_ROOT}/galatea/galatea.py" <doctor|setup|head|portrait|make|look|surface|rig|check|status|changes>
 ```
 
 Results go to `galatea-out` in the folder the command is called from (or to `GALATEA_OUT`). Settings and packages live in
@@ -26,12 +26,13 @@ then run it again with `--yes`. `make` needs `setup models` besides, a much larg
 |---|---|
 | three portraits of one person | a head, below |
 | a wish for a head, but no fitting portraits | [references/portraits.md](references/portraits.md): what the three pictures must be, with prompts |
+| a finished head that needs hair, close-up skin or studio pictures | a portrait, below |
 | one picture, but more sides are needed | [references/views.md](references/views.md): point the user to Qwen-Image 2.1 for the other sides, with prompts |
 | one picture of a thing, a building or an animal | a model, below |
 | a GLB that looks flat, plastic or blank | a surface, below |
 | a creature on two legs that has to move | a skeleton, below |
 | a GLB and the question whether its maps are sound | `check FILE.glb`. Its limits come from things with relief; a head from Galatea is only checked for whole, rightly turned maps |
-| a person's body, a rig for four legs or wings, moving fingers or faces, a cartoon head | not in this version. Say so plainly |
+| a person's body, a rig for four legs or wings, moving fingers or faces, a flat cartoon head | not in this version. Say so plainly |
 
 ## A head
 
@@ -43,10 +44,20 @@ then run it again with `--yes`. `make` needs `setup models` besides, a much larg
    Name what differs. Do not call it good because the numbers are small.
 4. **Wait for the user's yes to the shape.** Only then: `head NAME --approved`. That flag means a person has looked and agreed; never set it on your
    own judgement. It lays the skin, the eyes, brows and lashes and writes `NAME.glb`.
-5. Show the result: `look NAME.glb FOLDER` makes stills when Godot is there. Say what is not in it: no hair on the scalp unless it was asked for,
+5. Show the result: `look NAME.glb FOLDER` makes stills when Godot is there. Say what is not in it: no hair on the scalp (that is the portrait, below),
    no teeth, no tongue, no face movements, no body.
 
 Settings, the steps, mending a wrong line and what else can be changed: [references/heads.md](references/heads.md).
+
+## A portrait: hair, close-up skin and eyes
+
+1. It needs a finished head: the user has said yes to the grey head and `head NAME --approved` has run.
+2. `portrait NAME --hair swept|short|loose|curls`. Look at the portraits to choose. About 15 minutes, ten of them for a sculpt of the face on an NVIDIA card (`setup models` first);
+   `--no-sculpt` works without a card and leaves the softer forms of cheeks and folds out.
+3. It writes `portrait/SHEET.jpg` (each portrait above the model) and `portrait/LIGHTS.jpg` (the head in five kinds of light), the maps for skin, eyes and hair, the hairs as Alembic curves and a Blender scene.
+   Look at both sheets yourself, the hard light first; name what differs, show them to the user and wait for their yes.
+
+Styles, settings, more studio lights and what each map holds: [references/hair-and-skin.md](references/hair-and-skin.md).
 
 ## A prop, a building or a creature from pictures
 

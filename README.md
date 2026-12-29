@@ -5,11 +5,12 @@ shows you the result. Galatea's own code uploads nothing and has no account and 
 Claude looks at while it works go to Anthropic as in any Claude Code session.
 
 - **Heads.** Three portraits of one person (front, half, side) become a realistic head: grey shape first, then real skin with its freckles and pores, brows and
-  lashes as single hairs. No graphics card and no AI model needed.
+  lashes as single hairs. No graphics card and no AI model needed. A second step adds hair, close-up skin and eyes; for its best shape
+  it wants an NVIDIA card with about 17 GB of memory, and without one it keeps the grey head's shape.
 - **Surfaces.** A model that looks flat or like plastic gets relief, shade, roughness and metal, and keeps its outline and its colours.
 - **Check.** Measures whether the texture maps of a GLB file are sound: whole, turned the right way, and not blank.
 - **Props, buildings, creatures.** One picture of a thing becomes a painted 3D model, then a light game model with relief and materials. This runs the open models
-  Pixal3D and TRELLIS.2 on your own NVIDIA card. Everything else works without a card.
+  Pixal3D and TRELLIS.2 on your own NVIDIA card. Everything else also works without a card.
 
 - **Skeleton and walk.** A creature on two legs gets a skeleton and two movements, waiting and walking, and takes on movement files of your own.
 
@@ -60,7 +61,60 @@ And the same two after step 4, seen in Godot with the skin material that comes w
 
 ![The woman's front portrait and her finished head with skin, freckles, brows and lashes, from the front, half turned and from the side](docs/showcase/textile-artist-finished.jpg)
 
-The heads come without hair on the scalp. The portraits were made with an image generator; both people are invented.
+The portraits were made with an image generator; both people are invented.
+
+### Hair, close-up skin and eyes
+
+A finished head goes on with `portrait`. Each pair shows the portrait and, right beside it, the model from the same side, drawn in Blender from Galatea's own maps and hairs:
+
+![A lighthouse keeper of 52 with grey hair and stubble: his portrait beside his model, from the front and half turned](docs/showcase/lightkeeper.jpg)
+
+![A botanist of 33 with long black hair parted in the middle: her portrait beside her model, from the front and half turned](docs/showcase/botanist.jpg)
+
+The same two in five kinds of light. Skin that only looks right in one light is painted, not made:
+
+![Both heads in beauty light, Rembrandt light, window light, evening sun and between two rim lights](docs/showcase/lights.jpg)
+
+Drawn people work too, with one setting for the shape:
+
+![A navigator in the style of an animated film, with freckles and an auburn bob: her portrait beside her model, from the front and half turned](docs/showcase/navigator.jpg)
+
+![A clockmaker in the same style, with ginger hair and a big nose: his portrait beside his model, from the front and half turned](docs/showcase/clockmaker.jpg)
+
+All four are invented; their portraits were painted on our own computer.
+
+## What got better in the heads
+
+**The shape**
+
+| Before | Now |
+|---|---|
+| The grey head was built from the lines of the face alone, so cheeks, folds and bags stayed soft | TRELLIS.2 models the face a second time. Galatea cuts that face out, lays it on the grey head and takes over cheeks, folds and bags. Lids, lips, nostrils and ears stay the head's own, because a sculpted copy melts them |
+| Where a jaw lay in its own shade or under stubble, its line was read up to 7 mm too far inside, and the jaw came out too narrow | The line is followed out to the edge of the person against the plain ground |
+| - | A sculptor's face is smaller under its hair than it is painted: 2 to 8 % on our four people. So head and hair are seated by the outline in the portraits, and the face gets its own size |
+| Fair or red brows could be missed, and shade under a lock of hair could be taken for one | Brows are told from the skin round them by lightness and colour together |
+
+**The skin**
+
+| Before | Now |
+|---|---|
+| The portrait was laid over the whole face, so a painted lip or lid could lie beside the modelled one | Lips, nostrils, lids and ears are cut out of the picture and drawn from the head's own lines. Tone, freckles and wrinkles still come from the portrait, and the borders are blended |
+| Skin shines twice: broadly from its own surface and tightly from the oil on it. Only the Godot material knew that; in other engines a face could look flat, like powder | Every head brings its own map of the second shine, strongest on forehead, nose and chin and broken up by the pores |
+| How deep light goes under the skin was one setting for the whole face | A map for each head, with the depths measured in real skin: red goes deepest, then green, then blue. Shadows get a soft, warm edge |
+| The fine wrinkles of the portrait were paint on the skin | They are relief too, so they turn with the light |
+
+**Eyes and hair**
+
+| Before | Now |
+|---|---|
+| Eyes sat at one depth for everybody | Each eye is set into its own lids. The iris is a shallow dish behind a clear cornea |
+| Heads were bald | Hair, brows and beard grow hair by hair, in the direction, length and colour the portraits show, with fine short hairs at the hairline |
+| - | The portraits say how much hair there is, the sculpt gives it its waves and locks. A groove only counts where it runs with the painted hair |
+| - | Grey stubble is read hair by hair, dark and white ones, with skin between them |
+
+You get nineteen maps for any engine, for skin, eyes and hair, and the hairs themselves as curves:
+
+![Ten of the maps: colour, relief (strengthened here, or it could not be seen at this size), roughness, second shine, light under the skin, shade in the folds, iris, and the hair's density, direction and colour](docs/showcase/maps.jpg)
 
 ## How a prop, a building or a creature is made
 
@@ -88,8 +142,8 @@ accept them on Meta's page yourself.
 
 ## What it cannot do yet
 
-- No teeth, no tongue, no face movements and no bodies. Long hair in single strands is there, but needs patience and a good eye.
-- Not made for cartoon faces, and not tried with children. A short beard is all right: the jaw under it is worked out from the beard's edge, so it is a good guess, not a measure. A long one hides too much.
+- No teeth, no tongue, no face movements and no bodies. Hair is a still groom: it does not move, its back is worked out from the sides, big waves come out smoother than painted, grey stubble a little browner and thicker, and braids are not laid strand over strand.
+- Drawn faces work in the manner of an animated film, but the model keeps a person's build: very big eyes come out smaller than drawn. Flat cartoons without light and shade are not what it was made for. Not tried with children. A short beard is all right: the jaw under it is worked out from the beard's edge, so it is a good guess, not a measure. A long one hides too much.
 - The skeleton is for creatures on two legs with two arms. Four legs, wings, tails and single fingers do not move. Cloth goes along with the body; it does not blow or fall by itself. The joints are guessed first and need a look.
 - Props come as one closed skin: lids, doors and wheels are not parts of their own. With one picture only, the sides it does not show are a guess.
 - `make` was measured on one kind of card, an RTX 3090 with 24 GB: about ten minutes a model. With the sheet of four views it took 16 to 23 GB of the card's memory, and one reading in seven did not fit at all (another seed did); from one picture it took up to 12.3 GB. A 16 GB card should do for one picture, but nobody has tried; smaller ones are refused.

@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pics
 import fit as T, eyes, prep
+from edge import past_shade, path, soft
 
 H = T.H
 st = json.loads((H / "start.json").read_text())
@@ -36,31 +37,13 @@ GR = {
     for v in VIEWS
 }
 BEARD = {}  # view -> where the hair is
+STUBBLE = not st.get("beard") and eyes.stubbled(LB["front"][..., 0], st["front"]["mouth_y"], 516)  # a beard has its own rule
 if st.get("beard"):
     BEARD = {v: eyes.beard(LB[v][..., 0], TN, st[v].get("mouth_y", st["front"]["mouth_y"]), GR[v]) for v in VIEWS}
     print("a beard: the face's edge is looked for", eyes.THICK, "mm inside it")
+ON_FRONT = cv2.morphologyEx((GR["front"] > 9).astype("u1"), cv2.MORPH_CLOSE, np.ones((9, 9), "u1"))
 look = lambda m, P: cv2.remap(
     m, P[..., 0].astype("f"), P[..., 1].astype("f"), 1, borderMode=cv2.BORDER_REPLICATE)
-
-
-def path(cost, stiff):  # the cheapest way along the line (columns: places along, rows: how far off)
-    n, m = cost.shape
-    D = np.empty_like(cost)
-    B = np.zeros((n, m), int)
-    D[0] = cost[0]
-    k = np.arange(-3, 4)
-    pen = stiff * k**2
-    for i in range(1, n):
-        pad = np.pad(D[i - 1], 3, constant_values=1e9)
-        c = np.stack([pad[3 + q:3 + q + m] for q in k]) + pen[:, None]
-        j = c.argmin(0)
-        B[i] = np.clip(np.arange(m) + k[j], 0, m - 1)
-        D[i] = cost[i] + c[j, np.arange(m)]
-    o = np.empty(n, int)
-    o[-1] = D[-1].argmin()
-    for i in range(n - 1, 0, -1):
-        o[i - 1] = B[i, o[i]]
-    return o
 
 
 # what the paint does across each line, from the line's outer side (minus) to its inner side (plus); L brightness, a redness
@@ -101,13 +84,6 @@ KIND = dict(l_up="lash",
             l_nos="hole",
             r_nos="hole")
 INNER = dict(lash=(0, 1), low=(0, 1), fold=(0, 1), mouth=(0, 1), top=(0, 1), bottom=(0, 1), hole=(0, 1))
-
-
-def soft(x, sg):
-    return cv2.GaussianBlur(np.asarray(x, "d"), (1, 2 * int(3 * sg) + 1),
-                            .01,
-                            sigmaY=sg,
-                            borderType=cv2.BORDER_REPLICATE).reshape(np.shape(x))
 
 
 def comb(p, step, smooth):  # an even line through the points and its way in
@@ -306,6 +282,8 @@ def profile_edge():  # the profile against the plain ground, from the hairline t
     L_, a_ = (look(L1["side"][..., j], (q + n2 * 11)[:, None])[:, 0] for j in (0, 1))
     sk |= (q[:, 1] > MY["side"] + 100) & (L_ > .24 * TL) & (a_ > .41 * TA) & (a_ < 1.9 * TA)
     sk |= (q[:, 1] < 595) & (L_ > .8 * TL) & (a_ > .41 * TA) & (a_ < 1.9 * TA)
+    # a wave of hair before the forehead can have nearly the skin's colour (brown skin, auburn hair): above the brow the colour of the crown decides as well
+    sk &= ~((q[:, 1] < 520) & (look(eyes.as_crown(L1["side"], on > 0, dict(L=TL, a=TA)).astype("f"), (q + n2 * 11)[:, None])[:, 0] > .5))
     hairy = look(BEARD["side"].astype("f"), (q + n2 * 11)[:, None])[:, 0] > .5 if BEARD else np.zeros(len(q), bool)
     sk |= hairy
     out = []  # the forehead against the ground is paler than the cheek
@@ -377,25 +355,6 @@ def ends(v, r, strength=.5):  # the two ends of the line of the mouth: where the
     return q[a], q[b]
 
 
-def brows(v):  # hair of the brows: darker than the skin round it, over the eye
-    L = L1[v][..., 0]
-    base = cv2.GaussianBlur(
-        cv2.medianBlur(np.clip(L * 2.55, 0, 255).astype("u1"), 101).astype("f") / 2.55, (0, 0), 9)
-    m = (L < base - 7 * KL).astype("u1")
-    m[:440] = 0
-    m[566:] = 0
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 15), "u1"))
-    n, lab, s, _ = cv2.connectedComponentsWithStats(m)
-    o = []
-    for i in range(1, n):
-        if s[i, 4] > 500 and s[i, 2] > 2 * s[i, 3] and SK[v][440:566,
-                                                             max(0, s[i, 0]):s[i, 0] + s[i, 2]].mean() > .4:
-            c = max(cv2.findContours((lab == i).astype("u1"), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0],
-                    key=cv2.contourArea)
-            o.append(cv2.approxPolyDP(c, 2, True)[:, 0].tolist())
-    return o
-
-
 def wing(
     v, p, side
 ):  # a nose much wider than the net's: its side is looked for outwards as one line, where the shade beside the wing ends and the cheek begins (upper half; the foot moves half as far)
@@ -424,7 +383,7 @@ def jaw(v, r, sc):
     out, sc = r.copy(), sc.copy()
     L = cv2.GaussianBlur(LB[v][..., 0].astype("f"), (0, 0), 2.5)
     ss = lambda x: np.clip(x, 0, 1)**2 * (3 - 2 * np.clip(x, 0, 1))
-    for a, b, deep in (((-68, -8, 34), (8, 68, 34)) if v == "front" else ((8, 100, 110), )):
+    for a, b, deep in ((() if STUBBLE else ((-68, -8, 34), (8, 68, 34))) if v == "front" else ((8, 100, 110), )):  # in stubble every dark hair is a crease; its own outline is the jaw's
         g = np.arange(a, b + .1, 1.)
         R0 = np.interp(g, an[q], R[q])
         t = np.arange(-deep - 27, 43.)
@@ -530,7 +489,7 @@ def turn(k, V, wide):
     J = {}
     for v in VIEWS:
         c = T.cam[v]
-        m = dict(lines={}, points={}, trust={}, brows=brows(v))
+        m = dict(lines={}, points={}, trust={}, brows=[])
         eye = {}
         mc = T.see(c, V[[474]])[0]
         s0 = st[v]
@@ -586,6 +545,9 @@ def turn(k, V, wide):
             r, sure = start_edge(v, V, k, a0, a1)
             r, sc = snap(v, "rim", r, [45, 26, 16, 12][min(k, 3)], sure, stiff=.12, inner=T.MID[v], step=5.)
             r, sc = beard_edge(v, r, sc) if BEARD else jaw(v, r, sc) if k else (r, sc)
+            if v == "front" and k and not BEARD:
+                r, more = past_shade(LB[v].astype("f"), ON_FRONT, r, np.array(T.MID[v], "d"), dict(L=TL, a=TA), MY[v], lambda q: print(f"   jaw past its shade: up to {np.abs(q).max():.1f} mm") if k == 9 else None, STUBBLE)
+                sc = np.maximum(sc, 1.2 * more)
             an = np.degrees(np.arctan2(*(r - T.MID[v]).T))
             w = np.clip(sc / 1.2, .1, 1.) * (np.where(an > 40, .5, 1.) if v == "half" else 1.)
             w = w * np.where(
@@ -632,6 +594,7 @@ def turn(k, V, wide):
             o = opening("side", st["side"]["cornea"][0] + 8, y, 27)[1]
             m["points"]["l_out"] = f1((o[0] + 8, o[1]))
             m["trust"][".l_out"] = .6
+        m["brows"] = eyes.brows(LB[v], [m["lines"][n] for n in ("l_up", "r_up") if len(m["lines"].get(n, ())) > 4], 516 if v == "front" else None)
         if os.environ.get("SAY"):
             print("   sureness", v, {n: round(x, 2) for n, x in SURE.items()})
             SURE.clear()

@@ -16,7 +16,7 @@ cams = json.loads((H / "cams.json").read_text())
 spp = int(a[3])
 light = a[4] if len(a) > 4 else "soft"
 S = bpy.context.scene
-EYE = np.array([.0312, .0028, -.0107])  # the middle of the eyeball, as in parts.py
+EYE = z["ball"] if "ball" in z.files else np.array([.0312, .0028, -.0107])  # the middle of the eyeball, as in parts.py
 [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]
 
 

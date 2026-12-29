@@ -4,7 +4,8 @@
     python galatea.py setup heads [--yes]                 the Python packages for heads and surfaces
     python galatea.py head NAME front.png half.png side.png    three portraits -> a grey head to look at
     python galatea.py head NAME --approved                after a person's yes: skin, eyes, brows, lashes, one GLB
-    python galatea.py setup models [--yes]                the models for `make`: about 37 GB and a 24 GB NVIDIA card
+    python galatea.py portrait NAME [--hair STYLE]        a finished head -> a portrait sculpt with its hair, brows and beard in single strands
+    python galatea.py setup models [--yes]                the models for `make` and `portrait`: about 37 GB and a 24 GB NVIDIA card
     python galatea.py make PICTURE --kind prop --height 0.6    one picture -> a painted model (prop, building or creature)
     python galatea.py look FILE.glb OUT_FOLDER            stills of a head in Godot, with Galatea's skin material
     python galatea.py surface MODEL.glb --kind prop --material iron     relief, roughness and metal for a flat model
@@ -46,6 +47,8 @@ def status(args):
         glb = f.parent / (f.parent.name + ".glb")
         rows.append((f.parent.name, "head", "finished" if glb.exists() else "shape approved, skin not made" if W.get("shape_approved") else
                      "waits for a person's yes to SHEET.jpg" if (f.parent / "SHEET.jpg").exists() else "not finished; see log/", f.parent))
+        if (f.parent / "portrait").is_dir():
+            rows.append((f.parent.name, "portrait", "waits for a person's yes to portrait/SHEET.jpg" if (f.parent / "portrait/SHEET.jpg").exists() else "not finished; see portrait/log/", f.parent / "portrait"))
     for f in sorted(root.glob("make/*/order.json")):
         rows.append((f.parent.name, "make", "waits for a person's yes to SHEET.jpg" if (f.parent / "result.json").exists() else "not finished; run the same words again", f.parent))
     for f in sorted(root.glob("surface/*/result.json")):
@@ -75,6 +78,8 @@ def main(argv=None):
             sys.path.insert(0, str(HERE / "heads"))
             import head
             return head.main(rest)
+        if word == "portrait":
+            return inside("heads", HERE / "portrait/portrait.py", rest)
         if word == "look":
             sys.path.insert(0, str(HERE / "heads"))
             import look
